@@ -37,7 +37,7 @@ impl Iterator for SkyMapIterator {
             let slot = job.base.as_ref()[job.slot_offset].clone();
             match slot {
                 Slot::KeyValue(key_value) => {
-                    let kv = key_value.to_trie_key_trie_value();
+                    let kv = key_value.to_pair();
                     if job.next() {
                         self.jobs.push(job);
                     }

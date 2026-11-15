@@ -1,60 +1,34 @@
-use crate::{HashKey, MapBase, SkyBytes, SkyMap, SkyValue};
+use crate::SkyValue;
 
+/// A single stored entry: a key and its value, both held as `SkyValue`.
+///
+/// Stored values are kept as the `SkyValue` they were inserted with, so reads
+/// can borrow the value rather than reconstruct it.
 #[derive(Debug, Clone, Eq, PartialEq, Ord, PartialOrd, Hash)]
-pub enum KeyValue {
-    Int { key: SkyValue, value: u32 },
-    Subtrie { key: SkyValue, value: MapBase },
-    Bytes { key: SkyValue, value: SkyBytes },
-    Nil { key: SkyValue },
+pub struct KeyValue {
+    key: SkyValue,
+    value: SkyValue,
 }
 
 impl KeyValue {
-    pub fn as_key(&self) -> &SkyValue {
-        match self {
-            KeyValue::Int { key, .. } => key,
-            KeyValue::Subtrie { key, .. } => key,
-            KeyValue::Bytes { key, .. } => key,
-            KeyValue::Nil { key } => key,
-        }
+    pub fn new(key: SkyValue, value: SkyValue) -> Self {
+        Self { key, value }
     }
 
-    /// Reconstructs the stored value as a `TrieValue` (`Bytes` is copied).
-    pub fn to_value(&self) -> SkyValue {
-        match self {
-            KeyValue::Int { value, .. } => SkyValue::U32(*value),
-            KeyValue::Subtrie { value, .. } => SkyValue::Map(SkyMap {
-                root: value.clone(),
-            }),
-            KeyValue::Bytes { value, .. } => SkyValue::Bytes(value.clone()),
-            KeyValue::Nil { .. } => SkyValue::Nil,
-        }
+    pub fn key(&self) -> &SkyValue {
+        &self.key
     }
 
-    pub fn from_hash_key_trie_value(key: HashKey, value: SkyValue) -> KeyValue {
-        Self::from_trie_key_trie_value(key.into_value(), value)
+    pub fn value(&self) -> &SkyValue {
+        &self.value
     }
 
-    pub fn from_trie_key_trie_value(key: SkyValue, value: SkyValue) -> KeyValue {
-        match value {
-            SkyValue::U32(n) => Self::Int { key, value: n },
-            SkyValue::Map(sky_trie) => Self::Subtrie {
-                key,
-                value: sky_trie.root,
-            },
-            SkyValue::Bytes(bytes) => Self::Bytes {
-                key,
-                value: bytes,
-            },
-            SkyValue::Nil => Self::Nil { key },
-        }
-    }
-
-    pub fn to_trie_key_trie_value(&self) -> (SkyValue, SkyValue) {
-        (self.as_key().clone(), self.to_value())
+    /// The owned `(key, value)` pair.
+    pub fn to_pair(&self) -> (SkyValue, SkyValue) {
+        (self.key.clone(), self.value.clone())
     }
 
     pub fn replace_value(self, value: SkyValue) -> Self {
-        let key = self.as_key().clone();
-        Self::from_trie_key_trie_value(key, value)
+        Self { key: self.key, value }
     }
 }

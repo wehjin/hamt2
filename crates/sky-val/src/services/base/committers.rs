@@ -11,7 +11,7 @@ pub fn kick_kv(base: Base, index: usize, key: HashKey, value: SkyValue) -> Base 
         let Slot::KeyValue(b_key_value) = base[index].clone() else {
             unreachable!("Should be a key-value slot, not a map-base slot:")
         };
-        let (b_key, b_value) = b_key_value.to_trie_key_trie_value();
+        let (b_key, b_value) = b_key_value.to_pair();
         let b_key = key.sync(b_key);
         debug_assert!(b_key.as_value() != key.as_value());
         Slot::two_kv(b_key.next(), b_value, key.next(), value)

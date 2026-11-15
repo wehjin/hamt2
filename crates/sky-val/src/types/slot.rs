@@ -11,7 +11,7 @@ pub enum Slot {
 
 impl Slot {
     pub fn one_kv(key: HashKey, value: SkyValue) -> Self {
-        let key_value = KeyValue::from_hash_key_trie_value(key, value);
+        let key_value = KeyValue::new(key.into_value(), value);
         Slot::KeyValue(key_value)
     }
     pub fn two_kv(
@@ -41,7 +41,7 @@ impl Slot {
     pub fn query_key_values(&self) -> Vec<(SkyValue, SkyValue)> {
         match self {
             Slot::KeyValue(key_value) => {
-                let key_value = key_value.to_trie_key_trie_value();
+                let key_value = key_value.to_pair();
                 vec![key_value]
             }
             Slot::MapBase(map_base) => query_keys_values(map_base.clone()),
@@ -50,10 +50,10 @@ impl Slot {
     pub fn query_value(&self, key: HashKey) -> Option<SkyValue> {
         match self {
             Slot::KeyValue(kv) => {
-                if key.as_value() != kv.as_key() {
+                if key.as_value() != kv.key() {
                     None
                 } else {
-                    Some(kv.to_value())
+                    Some(kv.value().clone())
                 }
             }
             Slot::MapBase(map_base) => query_value(map_base.clone(), key.next()),
@@ -62,8 +62,8 @@ impl Slot {
     pub fn test_kv(&self, key: &HashKey, value: &SkyValue) -> KvTest {
         match self {
             Slot::KeyValue(key_value) => {
-                if key.as_value() == key_value.as_key() {
-                    if value == &key_value.to_value() {
+                if key.as_value() == key_value.key() {
+                    if value == key_value.value() {
                         KvTest::SameValue
                     } else {
                         KvTest::ValueConflict
