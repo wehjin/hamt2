@@ -4207,10 +4207,6 @@ dependencies = [
 [[package]]
 name = "sky-trie"
 version = "0.1.0"
-dependencies = [
- "anyhow",
- "universal-hash 0.1.0",
-]
 
 [[package]]
 name = "sky-tui"

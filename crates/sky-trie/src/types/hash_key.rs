@@ -1,4 +1,4 @@
-use universal_hash;
+use std::hash::{DefaultHasher, Hash, Hasher};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct HashKey {
@@ -20,7 +20,7 @@ impl HashKey {
 
     pub fn sync(&self, other: u32) -> Self {
         let level = self.level;
-        let hash = hash_key(other, level);
+        let hash = hash_key(&other, level);
         let hash_index = self.hash_index;
         let map_index = map_index(hash, hash_index);
         Self {
@@ -34,7 +34,7 @@ impl HashKey {
 
     pub fn new(value: u32) -> Self {
         let level = 1;
-        let hash = hash_key(value, level);
+        let hash = hash_key(&value, level);
         let hash_index = 0;
         let map_index = map_index(hash, hash_index);
         Self {
@@ -52,7 +52,7 @@ impl HashKey {
             self
         } else {
             self.level += 1;
-            self.hash = hash_key(self.value, self.level);
+            self.hash = hash_key(&self.value, self.level);
             self.hash_index = 0;
             self.map_index = map_index(self.hash, self.hash_index);
             self
@@ -77,7 +77,9 @@ fn map_index(hash: u32, hash_index: u32) -> u8 {
     ((hash >> 5 * hash_index) & 0x1f) as u8
 }
 
-fn hash_key(key: u32, level: u32) -> u32 {
-    let key_bytes = key.to_be_bytes() as [u8; 4];
-    universal_hash::hash(&key_bytes, level)
+fn hash_key(key: &impl Hash, level: u32) -> u32 {
+    let mut hasher = DefaultHasher::new();
+    hasher.write_u32(level);
+    key.hash(&mut hasher);
+    hasher.finish() as u32
 }

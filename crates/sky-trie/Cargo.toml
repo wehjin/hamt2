@@ -4,5 +4,3 @@ version.workspace = true
 edition.workspace = true
 
 [dependencies]
-universal-hash.workspace = true
-anyhow.workspace = true
