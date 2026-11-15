@@ -44,7 +44,7 @@ fn deep_paths_are_insertion_order_independent() {
 #[test]
 fn mixed_key_kinds_are_insertion_order_independent() {
     let u32_key = SkyValue::U32(1);
-    let bytes_key = SkyValue::Bytes(b"two".to_vec());
+    let bytes_key = SkyValue::from_bytes(b"two");
     let nil_key = SkyValue::Nil;
     let trie_key = SkyValue::map().insert(9, 9u32);
 

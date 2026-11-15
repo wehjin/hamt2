@@ -69,13 +69,13 @@ pub fn insert(trie: &SkyValue, val: Val) -> Result<(SkyValue, Vid), TransactErro
     let mut vid = Vid::for_search(universal_hash::hash(&bytes, 0));
     for _ in 0..SEARCH_SIZE {
         if !val_table.contains(vid.to_id()) {
-            let new_val_table = val_table.insert(vid.to_id(), SkyValue::Bytes(bytes));
+            let new_val_table = val_table.insert(vid.to_id(), SkyValue::Bytes(bytes.into()));
             let new_trie = trie.insert_deep([KEY_VAL_TABLE], new_val_table);
             debug_assert_eq!(query(&new_trie, vid).expect("should find val"), Some(val));
             return Ok((new_trie, vid));
         }
         if let SkyValue::Bytes(existing) = val_table.query(vid.to_id())
-            && existing == bytes
+            && existing.as_slice() == bytes.as_slice()
         {
             return Ok((trie.clone(), vid));
         }
@@ -87,7 +87,7 @@ pub fn insert(trie: &SkyValue, val: Val) -> Result<(SkyValue, Vid), TransactErro
 pub fn query(trie: &SkyValue, vid: Vid) -> Result<Option<Val>, QueryError> {
     let value = trie.query_deep([KEY_VAL_TABLE]).query(vid.to_id());
     let val = if let SkyValue::Bytes(bytes) = value {
-        Some(val_from_bytes(&bytes))
+        Some(val_from_bytes(bytes.as_slice()))
     } else {
         None
     };

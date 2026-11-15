@@ -1,11 +1,11 @@
-use crate::SkyMap;
+use crate::{SkyBytes, SkyMap};
 
 /// A trie key or stored value: a u32, a nested trie, raw bytes, or nil.
 #[derive(Debug, Clone, Eq, PartialEq, Ord, PartialOrd, Hash)]
 pub enum SkyValue {
     U32(u32),
     Map(SkyMap),
-    Bytes(Vec<u8>),
+    Bytes(SkyBytes),
     Nil,
 }
 
@@ -15,10 +15,23 @@ impl SkyValue {
         SkyValue::Map(SkyMap::new())
     }
 
+    /// A `Bytes` value holding `value`'s bytes.
+    pub fn from_bytes(value: impl AsRef<[u8]>) -> SkyValue {
+        SkyValue::Bytes(SkyBytes::from(value.as_ref()))
+    }
+
     /// The `u32` if this value is `U32`, otherwise `None`.
     pub fn as_u32(&self) -> Option<u32> {
         match self {
             SkyValue::U32(u) => Some(*u),
+            _ => None,
+        }
+    }
+
+    /// The bytes if this value is `Bytes`, otherwise `None`.
+    pub fn as_bytes(&self) -> Option<&[u8]> {
+        match self {
+            SkyValue::Bytes(b) => Some(b.as_slice()),
             _ => None,
         }
     }
@@ -103,42 +116,38 @@ impl From<u32> for SkyValue {
 
 impl From<&[u8]> for SkyValue {
     fn from(value: &[u8]) -> Self {
-        let vec = Vec::from(value);
-        SkyValue::Bytes(vec)
+        SkyValue::Bytes(value.into())
     }
 }
 
 impl<const N: usize> From<[u8; N]> for SkyValue {
     fn from(v: [u8; N]) -> Self {
-        Self::Bytes(v.to_vec())
+        SkyValue::Bytes(v.into())
     }
 }
 
 impl From<&Vec<u8>> for SkyValue {
     fn from(value: &Vec<u8>) -> Self {
-        SkyValue::Bytes(value.to_owned())
+        SkyValue::Bytes(value.into())
     }
 }
 impl From<Vec<u8>> for SkyValue {
     fn from(value: Vec<u8>) -> Self {
-        SkyValue::Bytes(value)
+        SkyValue::Bytes(value.into())
     }
 }
 impl From<&str> for SkyValue {
     fn from(value: &str) -> Self {
-        let vec = value.as_bytes().to_vec();
-        SkyValue::Bytes(vec)
+        SkyValue::Bytes(value.into())
     }
 }
 impl From<&String> for SkyValue {
     fn from(value: &String) -> Self {
-        let vec = value.as_bytes().to_vec();
-        SkyValue::Bytes(vec)
+        SkyValue::Bytes(value.into())
     }
 }
 impl From<String> for SkyValue {
     fn from(value: String) -> Self {
-        let vec = value.as_bytes().to_vec();
-        SkyValue::Bytes(vec)
+        SkyValue::Bytes(value.into())
     }
 }

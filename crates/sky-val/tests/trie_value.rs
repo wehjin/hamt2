@@ -18,7 +18,7 @@ fn query_deep_passes_through_trie() {
 #[test]
 fn query_on_leaf_returns_nil() {
     assert_eq!(SkyValue::U32(42).query(0), SkyValue::Nil);
-    assert_eq!(SkyValue::Bytes(vec![1, 2]).query(0), SkyValue::Nil);
+    assert_eq!(SkyValue::from_bytes(vec![1, 2]).query(0), SkyValue::Nil);
     assert_eq!(SkyValue::Nil.query(0), SkyValue::Nil);
 }
 
@@ -26,7 +26,7 @@ fn query_on_leaf_returns_nil() {
 fn query_deep_on_leaf_returns_nil() {
     assert_eq!(SkyValue::U32(42).query_deep([1, 2]), SkyValue::Nil);
     assert_eq!(
-        SkyValue::Bytes(vec![1, 2]).query_deep([1, 2]),
+        SkyValue::from_bytes(vec![1, 2]).query_deep([1, 2]),
         SkyValue::Nil
     );
     assert_eq!(SkyValue::Nil.query_deep([1, 2, 3]), SkyValue::Nil);
@@ -70,7 +70,7 @@ fn query_all_on_u32_panics() {
 #[test]
 #[should_panic(expected = "leaf")]
 fn query_all_on_bytes_panics() {
-    let _ = SkyValue::Bytes(vec![1, 2]).query_all();
+    let _ = SkyValue::from_bytes(vec![1, 2]).query_all();
 }
 
 #[test]
@@ -84,7 +84,7 @@ fn contains_passes_through_trie() {
 #[test]
 fn contains_on_leaf_is_false() {
     assert!(!SkyValue::U32(42).contains(0));
-    assert!(!SkyValue::Bytes(vec![1, 2]).contains(0));
+    assert!(!SkyValue::from_bytes(vec![1, 2]).contains(0));
     assert!(!SkyValue::Nil.contains(0));
 }
 
@@ -129,7 +129,7 @@ fn insert_deep_on_trie_passes_through_and_preserves_original() {
 fn insert_accepts_into_types() {
     let value = SkyValue::Nil.insert(7, 42u32).insert(8, "hello");
     assert_eq!(value.query(7), SkyValue::U32(42));
-    assert_eq!(value.query(8), SkyValue::Bytes(b"hello".to_vec()));
+    assert_eq!(value.query(8), SkyValue::from_bytes(b"hello"));
 }
 
 #[test]
@@ -141,7 +141,7 @@ fn insert_on_u32_panics() {
 #[test]
 #[should_panic(expected = "leaf")]
 fn insert_on_bytes_panics() {
-    let _ = SkyValue::Bytes(vec![1, 2]).insert(1, 1u32);
+    let _ = SkyValue::from_bytes(vec![1, 2]).insert(1, 1u32);
 }
 
 #[test]
@@ -153,7 +153,7 @@ fn insert_deep_on_u32_panics() {
 #[test]
 #[should_panic(expected = "leaf")]
 fn insert_deep_on_bytes_panics() {
-    let _ = SkyValue::Bytes(vec![1, 2]).insert_deep([1], 1u32);
+    let _ = SkyValue::from_bytes(vec![1, 2]).insert_deep([1], 1u32);
 }
 
 #[test]

@@ -70,6 +70,6 @@ fn assert_byte_tests<const N: usize>(tests: [(u32, &[u8]); N]) {
         let SkyValue::Bytes(bytes) = trie.query(key) else {
             panic!("value should be bytes");
         };
-        assert_eq!(&bytes, value)
+        assert_eq!(bytes.as_slice(), value)
     }
 }

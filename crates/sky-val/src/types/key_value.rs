@@ -1,11 +1,10 @@
-use crate::{HashKey, MapBase, SkyMap, SkyValue};
-use std::sync::Arc;
+use crate::{HashKey, MapBase, SkyBytes, SkyMap, SkyValue};
 
 #[derive(Debug, Clone, Eq, PartialEq, Ord, PartialOrd, Hash)]
 pub enum KeyValue {
     Int { key: SkyValue, value: u32 },
     Subtrie { key: SkyValue, value: MapBase },
-    Bytes { key: SkyValue, value: Arc<[u8]> },
+    Bytes { key: SkyValue, value: SkyBytes },
     Nil { key: SkyValue },
 }
 
@@ -26,7 +25,7 @@ impl KeyValue {
             KeyValue::Subtrie { value, .. } => SkyValue::Map(SkyMap {
                 root: value.clone(),
             }),
-            KeyValue::Bytes { value, .. } => SkyValue::Bytes(value.to_vec()),
+            KeyValue::Bytes { value, .. } => SkyValue::Bytes(value.clone()),
             KeyValue::Nil { .. } => SkyValue::Nil,
         }
     }
@@ -44,7 +43,7 @@ impl KeyValue {
             },
             SkyValue::Bytes(bytes) => Self::Bytes {
                 key,
-                value: bytes.into(),
+                value: bytes,
             },
             SkyValue::Nil => Self::Nil { key },
         }
