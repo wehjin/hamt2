@@ -59,11 +59,6 @@ impl SkyMap {
         map_base::query_value_deep_ref(&self.root, &path)
     }
 
-    /// Returns the u32 value stored at `key`, or `None` if absent or not a u32.
-    pub fn query_u32(&self, key: impl Into<SkyValue>) -> Option<u32> {
-        self.get(key).and_then(|value| value.as_u32())
-    }
-
     /// Returns all keys and values in this trie.
     pub fn query_all(&self) -> Vec<(SkyValue, SkyValue)> {
         map_base::query_keys_values(self.root.clone())

@@ -8,7 +8,7 @@ fn k(n: u32) -> SkyValue {
 #[test]
 fn max_u32_value_insertions_works() {
     let trie = SkyMap::new().insert(100, u32::MAX);
-    assert_eq!(trie.query_u32(100), Some(u32::MAX));
+    assert_eq!(trie.get(100).and_then(SkyValue::as_u32), Some(u32::MAX));
 }
 
 #[test]
@@ -35,7 +35,7 @@ fn snapshot_queries_work() {
         .insert_deep([2, 42], 242);
 
     let snap = trie.clone();
-    assert_eq!(Some(42), snap.query_u32(1));
+    assert_eq!(Some(42), snap.get(1).and_then(SkyValue::as_u32));
     assert_eq!(Some(&SkyValue::U32(242)), snap.get_in([2, 42]));
 }
 
@@ -48,7 +48,7 @@ fn multi_depth_saturation_in_multiple_edits_work() {
     }
 
     // Check insertions are present.
-    assert_eq!(Some(42), trie.query_u32(100));
+    assert_eq!(Some(42), trie.get(100).and_then(SkyValue::as_u32));
     for a in 0u32..=32 {
         assert_eq!(Some(&SkyValue::U32(a)), trie.get_in([3, a]));
     }
@@ -75,7 +75,7 @@ fn multi_depth_saturation_in_multiple_edits_work() {
 #[test]
 fn later_insertion_overwrites_earlier_insertion() {
     let trie = SkyMap::new().insert(1, 42).insert(1, 43);
-    assert_eq!(Some(43), trie.query_u32(1));
+    assert_eq!(Some(43), trie.get(1).and_then(SkyValue::as_u32));
 }
 
 #[test]
