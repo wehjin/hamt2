@@ -48,18 +48,18 @@ mod tests {
         let root = MapBase::empty();
         let root = insert_kv_deep(root, &[k(1), k(2), k(3)], SkyValue::U32(42));
         assert_eq!(
-            map_base::query_value_deep(root.clone(), &[k(1), k(2), k(3)]),
+            map_base::query_value_deep_ref(&root, &[k(1), k(2), k(3)]).cloned(),
             Some(SkyValue::U32(42))
         );
 
         // Sibling paths coexist.
         let root = insert_kv_deep(root, &[k(1), k(2), k(4)], SkyValue::U32(43));
         assert_eq!(
-            map_base::query_value_deep(root.clone(), &[k(1), k(2), k(3)]),
+            map_base::query_value_deep_ref(&root, &[k(1), k(2), k(3)]).cloned(),
             Some(SkyValue::U32(42))
         );
         assert_eq!(
-            map_base::query_value_deep(root.clone(), &[k(1), k(2), k(4)]),
+            map_base::query_value_deep_ref(&root, &[k(1), k(2), k(4)]).cloned(),
             Some(SkyValue::U32(43))
         );
     }
@@ -69,9 +69,9 @@ mod tests {
         let root = MapBase::empty();
         let next = insert_kv_deep(root.clone(), &[k(1), k(2), k(3)], SkyValue::U32(42));
         // The original root is unchanged.
-        assert_eq!(map_base::query_value_deep(root, &[k(1), k(2), k(3)]), None);
+        assert_eq!(map_base::query_value_deep_ref(&root, &[k(1), k(2), k(3)]), None);
         assert_eq!(
-            map_base::query_value_deep(next, &[k(1), k(2), k(3)]),
+            map_base::query_value_deep_ref(&next, &[k(1), k(2), k(3)]).cloned(),
             Some(SkyValue::U32(42))
         );
     }
@@ -81,7 +81,7 @@ mod tests {
         let root = MapBase::empty();
         let root = insert_kv_deep(root, &[k(5), k(6), k(7), k(8)], SkyValue::U32(99));
         assert_eq!(
-            map_base::query_value_deep(root, &[k(5), k(6), k(7), k(8)]),
+            map_base::query_value_deep_ref(&root, &[k(5), k(6), k(7), k(8)]).cloned(),
             Some(SkyValue::U32(99))
         );
     }

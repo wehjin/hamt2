@@ -11,5 +11,5 @@ fn query_value_exists_works() {
 fn deep_insert_and_query_works() {
     let m = SkyMap::new().insert_deep([1, 2, 3], 45);
     let v = m.query_deep([1, 2, 3]);
-    assert_eq!(v, Some(SkyValue::U32(45)));
+    assert_eq!(v, Some(&SkyValue::U32(45)));
 }

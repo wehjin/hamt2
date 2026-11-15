@@ -60,13 +60,13 @@ impl SkyMap {
     }
 
     /// Returns the value stored at the deep path `path`, or `None` if absent.
-    pub fn query_deep<I>(&self, path: I) -> Option<SkyValue>
+    pub fn query_deep<I>(&self, path: I) -> Option<&SkyValue>
     where
         I: IntoIterator,
         I::Item: Into<SkyValue>,
     {
         let path: Vec<SkyValue> = path.into_iter().map(Into::into).collect();
-        map_base::query_value_deep(self.root.clone(), &path)
+        map_base::query_value_deep_ref(&self.root, &path)
     }
 }
 
@@ -87,7 +87,7 @@ mod tests {
         let trie = SkyMap::new();
         let next = trie.insert_deep([1, 2, 3], 42);
         assert_eq!(trie.query_deep([1, 2, 3]), None);
-        assert_eq!(next.query_deep([1, 2, 3]), Some(SkyValue::U32(42)));
+        assert_eq!(next.query_deep([1, 2, 3]), Some(&SkyValue::U32(42)));
     }
 
     #[test]

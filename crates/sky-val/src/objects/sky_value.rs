@@ -53,7 +53,7 @@ impl SkyValue {
         I::Item: Into<SkyValue>,
     {
         match self {
-            SkyValue::Map(trie) => trie.query_deep(path).unwrap_or(SkyValue::Nil),
+            SkyValue::Map(trie) => trie.query_deep(path).cloned().unwrap_or(SkyValue::Nil),
             _ => SkyValue::Nil,
         }
     }
