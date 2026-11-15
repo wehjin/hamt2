@@ -1,7 +1,7 @@
 use crate::SkyTrie;
 
 /// The value stored at a trie key: a u32, a nested trie, raw bytes, or nil.
-#[derive(Debug, Clone, Eq, PartialEq, Hash)]
+#[derive(Debug, Clone, Eq, PartialEq, Ord, PartialOrd, Hash)]
 pub enum TrieValue {
     U32(u32),
     Trie(SkyTrie),

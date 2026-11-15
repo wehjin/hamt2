@@ -1,7 +1,7 @@
 use crate::{HashKey, MapBase, SkyTrie, TrieValue};
 use std::sync::Arc;
 
-#[derive(Debug, Clone, Eq, PartialEq, Hash)]
+#[derive(Debug, Clone, Eq, PartialEq, Ord, PartialOrd, Hash)]
 pub enum KeyValue {
     Int { key: u32, value: u32 },
     Subtrie { key: u32, value: MapBase },

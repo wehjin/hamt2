@@ -3,7 +3,7 @@ use crate::types::key_value::KeyValue;
 use crate::{Base, HashKey, MapBase, SlotMap, TrieValue};
 use std::sync::Arc;
 
-#[derive(Debug, Clone, Eq, PartialEq, Hash)]
+#[derive(Debug, Clone, Eq, PartialEq, Ord, PartialOrd, Hash)]
 pub enum Slot {
     KeyValue(KeyValue),
     MapBase(MapBase),

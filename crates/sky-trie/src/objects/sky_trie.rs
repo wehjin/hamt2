@@ -3,7 +3,7 @@ use crate::{HashKey, MapBase, TrieValue, map_base};
 /// An immutable, persistent trie. `Clone` is a cheap snapshot (structural
 /// sharing via `Arc`), and every insert returns a new trie, leaving the
 /// original unchanged.
-#[derive(Debug, Clone, Eq, PartialEq, Hash)]
+#[derive(Debug, Clone, Eq, PartialEq, Ord, PartialOrd, Hash)]
 pub struct SkyTrie {
     pub(crate) root: MapBase,
 }
