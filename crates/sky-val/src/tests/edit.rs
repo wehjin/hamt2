@@ -4,7 +4,7 @@ use crate::{SkyMap, SkyValue};
 fn query_value_exists_works() {
     let m = SkyMap::new().insert(32, 33);
     let v = m.get(32);
-    assert_eq!(v, Some(SkyValue::U32(33)));
+    assert_eq!(v, Some(&SkyValue::U32(33)));
 }
 
 #[test]

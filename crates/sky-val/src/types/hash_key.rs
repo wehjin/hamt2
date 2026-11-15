@@ -39,17 +39,26 @@ impl HashKey {
         }
     }
 
-    pub fn next(mut self) -> Self {
-        self.hash_index += 1;
-        if self.hash_index < 5 {
-            self.map_index = map_index(self.hash, self.hash_index);
-            self
+    pub fn next(&self) -> Self {
+        let hash_index = self.hash_index + 1;
+        if hash_index < 5 {
+            Self {
+                value: self.value.clone(),
+                level: self.level,
+                hash: self.hash,
+                hash_index,
+                map_index: map_index(self.hash, hash_index),
+            }
         } else {
-            self.level += 1;
-            self.hash = hash_key(&self.value, self.level);
-            self.hash_index = 0;
-            self.map_index = map_index(self.hash, self.hash_index);
-            self
+            let level = self.level + 1;
+            let hash = hash_key(&self.value, level);
+            Self {
+                value: self.value.clone(),
+                level,
+                hash,
+                hash_index: 0,
+                map_index: map_index(hash, 0),
+            }
         }
     }
 

@@ -44,8 +44,9 @@ impl SkyMap {
     }
 
     /// Returns the value stored at `key`, or `None` if absent.
-    pub fn get(&self, key: impl Into<SkyValue>) -> Option<SkyValue> {
-        map_base::query_value(self.root.clone(), HashKey::new(key.into()))
+    pub fn get(&self, key: impl Into<SkyValue>) -> Option<&SkyValue> {
+        let key = HashKey::new(key.into());
+        map_base::query_value_ref(&self.root, &key)
     }
 
     /// Returns the u32 value stored at `key`, or `None` if absent or not a u32.
@@ -78,7 +79,7 @@ mod tests {
         let trie = SkyMap::new();
         let next = trie.insert(7, 7);
         assert_eq!(trie.get(7), None);
-        assert_eq!(next.get(7), Some(SkyValue::U32(7)));
+        assert_eq!(next.get(7), Some(&SkyValue::U32(7)));
     }
 
     #[test]
@@ -96,7 +97,7 @@ mod tests {
             Some(SkyValue::Map(t)) => t,
             _ => panic!("expected trie"),
         };
-        assert_eq!(sub.get(3), Some(SkyValue::U32(42)));
+        assert_eq!(sub.get(3), Some(&SkyValue::U32(42)));
         assert_eq!(trie.query_deep([1, 9]), None);
     }
 }

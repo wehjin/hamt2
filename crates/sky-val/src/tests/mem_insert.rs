@@ -21,8 +21,8 @@ fn multiple_insertions_work() {
         .collect::<HashMap<SkyValue, u32>>();
     assert_eq!(values.get(&k(1)), Some(&1));
     let trie = trie.insert(2, 2);
-    assert_eq!(SkyValue::U32(1), trie.get(1).unwrap());
-    assert_eq!(SkyValue::U32(2), trie.get(2).unwrap());
+    assert_eq!(&SkyValue::U32(1), trie.get(1).unwrap());
+    assert_eq!(&SkyValue::U32(2), trie.get(2).unwrap());
     let values = trie.into_iter().u32s().collect::<HashMap<SkyValue, u32>>();
     assert_eq!(values.get(&k(1)), Some(&1));
     assert_eq!(values.get(&k(2)), Some(&2));

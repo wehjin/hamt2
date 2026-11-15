@@ -11,7 +11,7 @@ fn insert_then_query() {
     let insert_value = SkyValue::U32(34);
     let trie = SkyMap::new().insert(33, insert_value.clone());
     let query_value = trie.get(33).unwrap();
-    assert_eq!(query_value, insert_value);
+    assert_eq!(query_value, &insert_value);
 }
 
 #[test]

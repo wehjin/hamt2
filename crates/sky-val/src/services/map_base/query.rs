@@ -1,11 +1,15 @@
 use crate::{HashKey, MapBase, SkyValue};
 
-pub fn query_value(map_base: MapBase, key: HashKey) -> Option<SkyValue> {
+pub fn query_value_ref<'a>(map_base: &'a MapBase, key: &HashKey) -> Option<&'a SkyValue> {
     let MapBase { map, base } = map_base;
-    match map.try_base_index(&key) {
-        Some(base_index) => base.as_ref()[base_index].query_value(key),
+    match map.try_base_index(key) {
+        Some(base_index) => base.as_ref()[base_index].query_value_ref(key),
         None => None,
     }
+}
+
+pub fn query_value(map_base: MapBase, key: HashKey) -> Option<SkyValue> {
+    query_value_ref(&map_base, &key).cloned()
 }
 
 pub fn query_keys_values(map_base: MapBase) -> Vec<(SkyValue, SkyValue)> {

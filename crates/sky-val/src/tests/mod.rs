@@ -9,5 +9,5 @@ fn insert_does_not_affect_original() {
     let trie = SkyMap::new();
     let next = trie.insert(7, 7);
     assert_eq!(trie.get(7), None);
-    assert_eq!(next.get(7), Some(SkyValue::U32(7)));
+    assert_eq!(next.get(7), Some(&SkyValue::U32(7)));
 }

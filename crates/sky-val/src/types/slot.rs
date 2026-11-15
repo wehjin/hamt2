@@ -1,4 +1,4 @@
-use crate::services::map_base::{query_keys_values, query_value, two_kv};
+use crate::services::map_base::{query_keys_values, query_value_ref, two_kv};
 use crate::types::key_value::KeyValue;
 use crate::{Base, HashKey, MapBase, SlotMap, SkyValue};
 use std::sync::Arc;
@@ -47,16 +47,16 @@ impl Slot {
             Slot::MapBase(map_base) => query_keys_values(map_base.clone()),
         }
     }
-    pub fn query_value(&self, key: HashKey) -> Option<SkyValue> {
+    pub fn query_value_ref(&self, key: &HashKey) -> Option<&SkyValue> {
         match self {
             Slot::KeyValue(kv) => {
                 if key.as_value() != kv.key() {
                     None
                 } else {
-                    Some(kv.value().clone())
+                    Some(kv.value())
                 }
             }
-            Slot::MapBase(map_base) => query_value(map_base.clone(), key.next()),
+            Slot::MapBase(map_base) => query_value_ref(map_base, &key.next()),
         }
     }
     pub fn test_kv(&self, key: &HashKey, value: &SkyValue) -> KvTest {

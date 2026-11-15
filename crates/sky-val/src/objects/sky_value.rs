@@ -40,7 +40,7 @@ impl SkyValue {
     /// variants are leaves with nothing below them.
     pub fn query(&self, key: impl Into<SkyValue>) -> SkyValue {
         match self {
-            SkyValue::Map(trie) => trie.get(key).unwrap_or(SkyValue::Nil),
+            SkyValue::Map(trie) => trie.get(key).cloned().unwrap_or(SkyValue::Nil),
             _ => SkyValue::Nil,
         }
     }
