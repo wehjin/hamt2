@@ -23,7 +23,7 @@ impl SkyValue {
         }
     }
 
-    /// Returns the value stored at `key`, or `Nil` if absent. Non-`Trie`
+    /// Returns the value stored at `key`, or `Nil` if absent. Non-`Map`
     /// variants are leaves with nothing below them.
     pub fn query(&self, key: impl Into<SkyValue>) -> SkyValue {
         match self {
@@ -33,7 +33,7 @@ impl SkyValue {
     }
 
     /// Returns the value stored at the deep path `path`, or `Nil` if absent.
-    /// Non-`Trie` variants are leaves with nothing below them.
+    /// Non-`Map` variants are leaves with nothing below them.
     pub fn query_deep<I>(&self, path: I) -> SkyValue
     where
         I: IntoIterator,
@@ -46,7 +46,7 @@ impl SkyValue {
     }
 
     /// Returns all `(key, value)` pairs in this value's trie. `Nil` and an
-    /// empty `Trie` yield an empty collection; leaf variants panic.
+    /// empty `Map` yield an empty collection; leaf variants panic.
     pub fn query_all(&self) -> Vec<(SkyValue, SkyValue)> {
         match self {
             SkyValue::Map(trie) => trie.query_all(),
@@ -55,7 +55,7 @@ impl SkyValue {
         }
     }
 
-    /// Returns whether `key` is present. For a `Trie`, this is true even when
+    /// Returns whether `key` is present. For a `Map`, this is true even when
     /// the stored value is `Nil`; leaves have no keys, so return `false`.
     pub fn contains(&self, key: impl Into<SkyValue>) -> bool {
         match self {
@@ -65,7 +65,7 @@ impl SkyValue {
     }
 
     /// Inserts `value` at `key` into a new `SkyValue`. `Nil` promotes to a
-    /// fresh trie, `Trie` passes through, and leaf variants panic.
+    /// fresh trie, `Map` passes through, and leaf variants panic.
     pub fn insert(&self, key: impl Into<SkyValue>, value: impl Into<SkyValue>) -> SkyValue {
         match self {
             SkyValue::Map(trie) => SkyValue::Map(trie.insert(key, value)),
@@ -75,7 +75,7 @@ impl SkyValue {
     }
 
     /// Inserts `value` at the deep path `path` into a new `SkyValue`. `Nil`
-    /// promotes to a fresh trie, `Trie` passes through, and leaf variants panic.
+    /// promotes to a fresh trie, `Map` passes through, and leaf variants panic.
     pub fn insert_deep<I>(&self, path: I, value: impl Into<SkyValue>) -> SkyValue
     where
         I: IntoIterator,
