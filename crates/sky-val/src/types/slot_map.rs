@@ -26,6 +26,12 @@ impl SlotMap {
         (key.to_map_bit() & self.0) != 0
     }
 
+    pub fn without_key(&self, key: &HashKey) -> Self {
+        let bit = key.to_map_bit();
+        let map = self.0 & !bit;
+        Self(map)
+    }
+
     pub fn count_left(&self, key: &HashKey) -> usize {
         let map_index = key.map_index();
         let mask = !(0xFFFFFFFFu32 >> map_index);

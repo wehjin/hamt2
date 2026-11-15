@@ -63,6 +63,13 @@ impl SkyMap {
     pub fn query_all(&self) -> Vec<(SkyValue, SkyValue)> {
         map_base::query_keys_values(self.root.clone())
     }
+
+    /// Removes the value at `key`, returning a new trie and the removed value
+    /// (if the key was present). The original is unchanged.
+    pub fn remove(&self, key: impl Into<SkyValue>) -> (SkyMap, Option<SkyValue>) {
+        let (root, removed) = map_base::remove_kv(self.root.clone(), HashKey::new(key.into()));
+        (SkyMap { root }, removed)
+    }
 }
 
 #[cfg(test)]
@@ -83,6 +90,15 @@ mod tests {
         let next = trie.insert_deep([1, 2, 3], 42);
         assert_eq!(trie.get_in([1, 2, 3]), None);
         assert_eq!(next.get_in([1, 2, 3]), Some(&SkyValue::U32(42)));
+    }
+
+    #[test]
+    fn remove_returns_new_trie() {
+        let trie = SkyMap::new().insert(7, 7);
+        let (next, removed) = trie.remove(7);
+        assert_eq!(trie.get(7), Some(&SkyValue::U32(7)));
+        assert_eq!(removed, Some(SkyValue::U32(7)));
+        assert_eq!(next.get(7), None);
     }
 
     #[test]

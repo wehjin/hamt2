@@ -44,6 +44,12 @@ impl Base {
         new_slots[base_index] = replacement;
         Self { slots: new_slots }
     }
+
+    pub fn remove_slot(&self, base_index: usize) -> Self {
+        let mut slots = self.slots.clone();
+        slots.remove(base_index);
+        Self { slots }
+    }
 }
 
 impl Index<usize> for Base {
