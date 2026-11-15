@@ -35,14 +35,20 @@ fn query_deep_on_leaf_returns_nil() {
 #[test]
 fn query_all_passes_through_trie() {
     let value = TrieValue::trie().insert(7, 42u32);
-    assert_eq!(value.query_all(), vec![(7, TrieValue::U32(42))]);
+    assert_eq!(value.query_all(), vec![(TrieValue::U32(7), TrieValue::U32(42))]);
 }
 
 #[test]
 fn query_all_returns_all_entries() {
     let mut got = TrieValue::trie().insert(1, 10u32).insert(2, 20u32).query_all();
-    got.sort_by_key(|(k, _)| *k);
-    assert_eq!(got, vec![(1, TrieValue::U32(10)), (2, TrieValue::U32(20))]);
+    got.sort_by_key(|(k, _)| k.clone());
+    assert_eq!(
+        got,
+        vec![
+            (TrieValue::U32(1), TrieValue::U32(10)),
+            (TrieValue::U32(2), TrieValue::U32(20))
+        ]
+    );
 }
 
 #[test]
@@ -169,4 +175,27 @@ fn trie_constructor_is_empty() {
     let value = TrieValue::trie();
     assert!(value.query_all().is_empty());
     assert!(!value.contains(1));
+}
+
+#[test]
+fn byte_key_round_trips() {
+    let value = TrieValue::trie()
+        .insert("name", 42u32)
+        .insert(b"raw".as_slice(), 7u32);
+    assert_eq!(value.query("name"), TrieValue::U32(42));
+    assert_eq!(value.query(b"raw".as_slice()), TrieValue::U32(7));
+}
+
+#[test]
+fn nil_key_round_trips() {
+    let value = TrieValue::trie().insert(TrieValue::Nil, 9u32);
+    assert_eq!(value.query(TrieValue::Nil), TrieValue::U32(9));
+    assert!(value.contains(TrieValue::Nil));
+}
+
+#[test]
+fn trie_key_round_trips() {
+    let key = TrieValue::trie().insert(1, 1u32);
+    let value = TrieValue::trie().insert(key.clone(), 99u32);
+    assert_eq!(value.query(key), TrieValue::U32(99));
 }

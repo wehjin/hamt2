@@ -11,7 +11,7 @@ impl SkyTrieIterator {
         Self { jobs }
     }
 
-    pub fn u32s(self) -> impl Iterator<Item = (u32, u32)> {
+    pub fn u32s(self) -> impl Iterator<Item = (TrieValue, u32)> {
         self.filter_map(|(k, v)| match v {
             TrieValue::U32(v) => Some((k, v)),
             TrieValue::Trie(_) => None,
@@ -19,7 +19,7 @@ impl SkyTrieIterator {
             TrieValue::Nil => None,
         })
     }
-    pub fn tries(self) -> impl Iterator<Item = (u32, SkyTrie)> {
+    pub fn tries(self) -> impl Iterator<Item = (TrieValue, SkyTrie)> {
         self.filter_map(|(k, v)| match v {
             TrieValue::U32(_) => None,
             TrieValue::Trie(v) => Some((k, v)),
@@ -30,7 +30,7 @@ impl SkyTrieIterator {
 }
 
 impl Iterator for SkyTrieIterator {
-    type Item = (u32, TrieValue);
+    type Item = (TrieValue, TrieValue);
 
     fn next(&mut self) -> Option<Self::Item> {
         while let Some(mut job) = self.jobs.pop() {
@@ -59,7 +59,7 @@ impl Iterator for SkyTrieIterator {
 }
 
 impl IntoIterator for SkyTrie {
-    type Item = (u32, TrieValue);
+    type Item = (TrieValue, TrieValue);
     type IntoIter = SkyTrieIterator;
 
     fn into_iter(self) -> Self::IntoIter {

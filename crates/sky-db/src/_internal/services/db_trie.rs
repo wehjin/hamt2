@@ -90,7 +90,7 @@ pub fn list_entities(trie: &TrieValue) -> Vec<Ein> {
     trie.query_deep([KEY_EAVT])
         .query_all()
         .into_iter()
-        .map(|(key, _)| Ein::from(key))
+        .map(|(key, _)| Ein::from(key.as_u32().expect("u32 key")))
         .collect()
 }
 
@@ -98,7 +98,7 @@ pub fn list_entity_attributes(trie: &TrieValue, ein: Ein) -> Vec<Ein> {
     trie.query_deep([KEY_EAVT, ein.to_id()])
         .query_all()
         .into_iter()
-        .map(|(key, _)| Ein::from(key))
+        .map(|(key, _)| Ein::from(key.as_u32().expect("u32 key")))
         .collect()
 }
 
@@ -118,12 +118,19 @@ pub fn list_entity_fills(
 
 fn collect_entries_eavt(trie: &TrieValue, ein: Ein, attr_ein: Ein) -> Vec<(Vid, Ein, Dir)> {
     let mut entries = Vec::new();
-    let vt = trie.query_deep([KEY_EAVT, ein.to_id(), attr_ein.to_id()]);
+    let ein_id = ein.to_id();
+    let attr_id = attr_ein.to_id();
+    let vt = trie.query_deep([KEY_EAVT, ein_id, attr_id]);
     for (vid, _) in vt.query_all() {
-        let vt2 = trie.query_deep([KEY_EAVT, ein.to_id(), attr_ein.to_id(), vid]);
+        let vid_id = vid.as_u32().expect("u32 key");
+        let vt2 = trie.query_deep([KEY_EAVT, ein_id, attr_id, vid_id]);
         for (tx_ein, dir_val) in vt2.query_all() {
             if let TrieValue::U32(dir) = dir_val {
-                entries.push((Vid::from_id(vid), Ein::from(tx_ein), dir_from_u32(dir)));
+                entries.push((
+                    Vid::from_id(vid_id),
+                    Ein::from(tx_ein.as_u32().expect("u32 key")),
+                    dir_from_u32(dir),
+                ));
             }
         }
     }
@@ -141,13 +148,19 @@ pub fn ev_iter(
     let mut result = Vec::new();
     let evt = trie.query_deep([KEY_AEVT, aid]);
     for (eid, _) in evt.query_all() {
+        let eid = eid.as_u32().expect("u32 key");
         let mut entries = Vec::new();
         let vt = trie.query_deep([KEY_AEVT, aid, eid]);
         for (vid, _) in vt.query_all() {
-            let vt2 = trie.query_deep([KEY_AEVT, aid, eid, vid]);
+            let vid_id = vid.as_u32().expect("u32 key");
+            let vt2 = trie.query_deep([KEY_AEVT, aid, eid, vid_id]);
             for (tx_ein, dir_val) in vt2.query_all() {
                 if let TrieValue::U32(dir) = dir_val {
-                    entries.push((Vid::from_id(vid), Ein::from(tx_ein), dir_from_u32(dir)));
+                    entries.push((
+                        Vid::from_id(vid_id),
+                        Ein::from(tx_ein.as_u32().expect("u32 key")),
+                        dir_from_u32(dir),
+                    ));
                 }
             }
         }
@@ -171,15 +184,22 @@ pub fn facts_for_attr(
     order: &HashMap<Ein, u32>,
 ) -> Vec<Fact> {
     let mut result = Vec::new();
-    let evt = trie.query_deep([KEY_AEVT, aid.to_id()]);
+    let aid_id = aid.to_id();
+    let evt = trie.query_deep([KEY_AEVT, aid_id]);
     for (eid, _) in evt.query_all() {
+        let eid = eid.as_u32().expect("u32 key");
         let mut entries = Vec::new();
-        let vt = trie.query_deep([KEY_AEVT, aid.to_id(), eid]);
+        let vt = trie.query_deep([KEY_AEVT, aid_id, eid]);
         for (vid, _) in vt.query_all() {
-            let vt2 = trie.query_deep([KEY_AEVT, aid.to_id(), eid, vid]);
+            let vid_id = vid.as_u32().expect("u32 key");
+            let vt2 = trie.query_deep([KEY_AEVT, aid_id, eid, vid_id]);
             for (tx_ein, dir_val) in vt2.query_all() {
                 if let TrieValue::U32(dir) = dir_val {
-                    entries.push((Vid::from_id(vid), Ein::from(tx_ein), dir_from_u32(dir)));
+                    entries.push((
+                        Vid::from_id(vid_id),
+                        Ein::from(tx_ein.as_u32().expect("u32 key")),
+                        dir_from_u32(dir),
+                    ));
                 }
             }
         }

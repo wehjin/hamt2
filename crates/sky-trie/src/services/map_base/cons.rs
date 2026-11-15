@@ -7,7 +7,7 @@ pub fn two_kv(
     key2: HashKey,
     value2: TrieValue,
 ) -> MapBase {
-    debug_assert!(key.value() != key2.value());
+    debug_assert!(key.as_value() != key2.as_value());
     debug_assert!(key.map_index() != key2.map_index());
     let map = SlotMap(key.to_map_bit() | key2.to_map_bit());
     let base = {

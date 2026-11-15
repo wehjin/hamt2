@@ -1,4 +1,3 @@
-mod deep_key;
 mod hash_key;
 mod key_value;
 mod map_base;
@@ -7,7 +6,6 @@ mod slot_base;
 mod slot_map;
 mod trie_value;
 
-pub use deep_key::*;
 pub use hash_key::*;
 pub use map_base::*;
 pub use slot::*;

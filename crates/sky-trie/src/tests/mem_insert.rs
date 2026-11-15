@@ -1,6 +1,10 @@
 use crate::{SkyTrie, TrieValue};
 use std::collections::HashMap;
 
+fn k(n: u32) -> TrieValue {
+    TrieValue::U32(n)
+}
+
 #[test]
 fn max_u32_value_insertions_works() {
     let trie = SkyTrie::new().insert(100, u32::MAX);
@@ -14,14 +18,14 @@ fn multiple_insertions_work() {
         .clone()
         .into_iter()
         .u32s()
-        .collect::<HashMap<u32, u32>>();
-    assert_eq!(values.get(&1), Some(&1));
+        .collect::<HashMap<TrieValue, u32>>();
+    assert_eq!(values.get(&k(1)), Some(&1));
     let trie = trie.insert(2, 2);
     assert_eq!(TrieValue::U32(1), trie.query(1).unwrap());
     assert_eq!(TrieValue::U32(2), trie.query(2).unwrap());
-    let values = trie.into_iter().u32s().collect::<HashMap<u32, u32>>();
-    assert_eq!(values.get(&1), Some(&1));
-    assert_eq!(values.get(&2), Some(&2));
+    let values = trie.into_iter().u32s().collect::<HashMap<TrieValue, u32>>();
+    assert_eq!(values.get(&k(1)), Some(&1));
+    assert_eq!(values.get(&k(2)), Some(&2));
 }
 
 #[test]
@@ -82,11 +86,11 @@ fn different_keys_store_different_values() {
     for i in &keys {
         trie = trie.insert(*i, *i);
     }
-    let values = trie.into_iter().u32s().collect::<HashMap<u32, u32>>();
+    let values = trie.into_iter().u32s().collect::<HashMap<TrieValue, u32>>();
     let expected = keys
         .iter()
-        .map(|k| (*k, *k))
-        .collect::<HashMap<u32, u32>>();
+        .map(|key| (k(*key), *key))
+        .collect::<HashMap<TrieValue, u32>>();
     assert_eq!(values, expected);
 }
 

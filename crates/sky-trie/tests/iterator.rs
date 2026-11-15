@@ -8,8 +8,8 @@ fn into_iter_yields_u32s() {
         .insert_deep([3, 4], 34);
 
     let mut u32s = trie.into_iter().u32s().collect::<Vec<_>>();
-    u32s.sort_by_key(|(key, _)| *key);
-    assert_eq!(vec![(1, 1), (2, 2)], u32s);
+    u32s.sort_by_key(|(key, _)| key.clone());
+    assert_eq!(vec![(TrieValue::U32(1), 1), (TrieValue::U32(2), 2)], u32s);
 }
 
 #[test]
@@ -21,7 +21,7 @@ fn into_iter_yields_tries() {
 
     let tries = trie.into_iter().tries().collect::<Vec<_>>();
     assert_eq!(1, tries.len());
-    assert_eq!(3, tries[0].0);
+    assert_eq!(TrieValue::U32(3), tries[0].0);
 }
 
 #[test]
@@ -34,7 +34,7 @@ fn into_iter_empty() {
 fn into_iter_single() {
     let trie = SkyTrie::new().insert(7, 7);
     assert_eq!(
-        vec![(7, TrieValue::U32(7))],
+        vec![(TrieValue::U32(7), TrieValue::U32(7))],
         trie.into_iter().collect::<Vec<_>>()
     );
 }
@@ -47,9 +47,9 @@ fn into_iter_many() {
     }
 
     let mut kvs = trie.into_iter().collect::<Vec<_>>();
-    kvs.sort_by_key(|(key, _)| *key);
+    kvs.sort_by_key(|(key, _)| key.clone());
     let expected = (0u32..35)
-        .map(|key| (key, TrieValue::U32(key)))
+        .map(|key| (TrieValue::U32(key), TrieValue::U32(key)))
         .collect::<Vec<_>>();
     assert_eq!(expected, kvs);
 }

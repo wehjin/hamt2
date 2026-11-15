@@ -21,44 +21,51 @@ impl SkyTrie {
         }
     }
 
-    pub fn list_keys(&self) -> Vec<u32> {
-        self.clone().into_iter().map(|(key, _)| key).collect()
+    pub fn list_keys(&self) -> Vec<TrieValue> {
+        self.query_all().into_iter().map(|(key, _)| key).collect()
     }
 
     /// Inserts `value` at `key`, returning a new trie. The original is unchanged.
-    pub fn insert(&self, key: u32, value: impl Into<TrieValue>) -> SkyTrie {
-        let root = map_base::insert_kv(self.root.clone(), HashKey::new(key), value.into());
+    pub fn insert(&self, key: impl Into<TrieValue>, value: impl Into<TrieValue>) -> SkyTrie {
+        let root = map_base::insert_kv(self.root.clone(), HashKey::new(key.into()), value.into());
         SkyTrie { root }
     }
 
-    /// Inserts `value` at the deep path `key`, returning a new trie. The original is unchanged.
-    pub fn insert_deep<const N: usize>(&self, key: [u32; N], value: impl Into<TrieValue>) -> SkyTrie {
-        let root = map_base::insert_kv_deep(self.root.clone(), key, value.into());
+    /// Inserts `value` at the deep path `path`, returning a new trie. The
+    /// original is unchanged.
+    pub fn insert_deep<I>(&self, path: I, value: impl Into<TrieValue>) -> SkyTrie
+    where
+        I: IntoIterator,
+        I::Item: Into<TrieValue>,
+    {
+        let path: Vec<TrieValue> = path.into_iter().map(Into::into).collect();
+        let root = map_base::insert_kv_deep(self.root.clone(), &path, value.into());
         SkyTrie { root }
     }
 
     /// Returns the value stored at `key`, or `None` if absent.
-    pub fn query(&self, key: u32) -> Option<TrieValue> {
-        map_base::query_value(self.root.clone(), HashKey::new(key))
+    pub fn query(&self, key: impl Into<TrieValue>) -> Option<TrieValue> {
+        map_base::query_value(self.root.clone(), HashKey::new(key.into()))
     }
 
     /// Returns the u32 value stored at `key`, or `None` if absent or not a u32.
-    pub fn query_u32(&self, key: u32) -> Option<u32> {
-        if let Some(TrieValue::U32(value)) = self.query(key) {
-            Some(value)
-        } else {
-            None
-        }
+    pub fn query_u32(&self, key: impl Into<TrieValue>) -> Option<u32> {
+        self.query(key).and_then(|value| value.as_u32())
     }
 
     /// Returns all keys and values in this trie.
-    pub fn query_all(&self) -> Vec<(u32, TrieValue)> {
+    pub fn query_all(&self) -> Vec<(TrieValue, TrieValue)> {
         map_base::query_keys_values(self.root.clone())
     }
 
-    /// Returns the value stored at the deep path `key`, or `None` if absent.
-    pub fn query_deep<const N: usize>(&self, key: [u32; N]) -> Option<TrieValue> {
-        map_base::query_value_deep(self.root.clone(), key)
+    /// Returns the value stored at the deep path `path`, or `None` if absent.
+    pub fn query_deep<I>(&self, path: I) -> Option<TrieValue>
+    where
+        I: IntoIterator,
+        I::Item: Into<TrieValue>,
+    {
+        let path: Vec<TrieValue> = path.into_iter().map(Into::into).collect();
+        map_base::query_value_deep(self.root.clone(), &path)
     }
 }
 

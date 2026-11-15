@@ -4,7 +4,7 @@ use std::sync::Arc;
 
 pub fn insert_kv(map_base: MapBase, key: HashKey, value: TrieValue) -> MapBase {
     let MapBase { map, base } = map_base;
-    match map.try_base_index(key) {
+    match map.try_base_index(&key) {
         Some(base_index) => {
             let read_base = base.as_ref().clone();
             match read_base[base_index].test_kv(&key, &value) {
@@ -33,13 +33,11 @@ pub fn insert_kv(map_base: MapBase, key: HashKey, value: TrieValue) -> MapBase {
             }
         }
         None => {
-            assert_eq!(false, map.is_present(key));
-            let post_slot_base = {
-                let read_base = base.as_ref().clone();
-                let kv_index = map.count_left(key);
-                base::insert_kv(read_base, kv_index, key, value)
-            };
-            let post_map = map.with_key(key);
+            assert_eq!(false, map.is_present(&key));
+            let post_map = map.with_key(&key);
+            let read_base = base.as_ref().clone();
+            let kv_index = map.count_left(&key);
+            let post_slot_base = base::insert_kv(read_base, kv_index, key, value);
             MapBase {
                 map: post_map,
                 base: Arc::new(post_slot_base),

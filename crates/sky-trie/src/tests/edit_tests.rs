@@ -23,6 +23,6 @@ fn multiple_inserts_accumulate() {
     values.sort_by(|(a, _), (b, _)| a.cmp(b));
     assert_eq!(
         values,
-        vec![(20, TrieValue::U32(21)), (30, TrieValue::U32(31))]
+        vec![(TrieValue::U32(20), TrieValue::U32(21)), (TrieValue::U32(30), TrieValue::U32(31))]
     );
 }

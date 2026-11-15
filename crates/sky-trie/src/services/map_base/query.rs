@@ -2,13 +2,13 @@ use crate::{HashKey, MapBase, TrieValue};
 
 pub fn query_value(map_base: MapBase, key: HashKey) -> Option<TrieValue> {
     let MapBase { map, base } = map_base;
-    match map.try_base_index(key) {
+    match map.try_base_index(&key) {
         Some(base_index) => base.as_ref()[base_index].query_value(key),
         None => None,
     }
 }
 
-pub fn query_keys_values(map_base: MapBase) -> Vec<(u32, TrieValue)> {
+pub fn query_keys_values(map_base: MapBase) -> Vec<(TrieValue, TrieValue)> {
     let MapBase { map, base } = map_base;
     let mut out = Vec::new();
     let slot_count = map.slot_count();

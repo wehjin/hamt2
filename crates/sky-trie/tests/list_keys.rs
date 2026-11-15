@@ -1,4 +1,4 @@
-use sky_trie::SkyTrie;
+use sky_trie::{SkyTrie, TrieValue};
 
 #[test]
 fn list_keys_works() {
@@ -6,5 +6,5 @@ fn list_keys_works() {
 
     let mut keys = trie.list_keys();
     keys.sort();
-    assert_eq!(keys, vec![33, 34])
+    assert_eq!(keys, vec![TrieValue::U32(33), TrieValue::U32(34)])
 }

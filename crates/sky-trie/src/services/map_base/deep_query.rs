@@ -1,12 +1,12 @@
 use crate::services::map_base;
-use crate::{DeepKey, MapBase, TrieValue};
+use crate::{HashKey, MapBase, TrieValue};
 
-pub fn query_value_deep<const N: usize>(root: MapBase, key: [u32; N]) -> Option<TrieValue> {
-    let deep_key = DeepKey::from(key);
-    let mut current_map_base = root.clone();
-    let last_index = N - 1;
-    for i in 0..=last_index {
-        match map_base::query_value(current_map_base, deep_key[i].clone()) {
+pub fn query_value_deep(root: MapBase, key: &[TrieValue]) -> Option<TrieValue> {
+    assert!(!key.is_empty(), "empty deep path");
+    let mut current_map_base = root;
+    let last_index = key.len() - 1;
+    for (i, k) in key.iter().enumerate() {
+        match map_base::query_value(current_map_base, HashKey::new(k.clone())) {
             None => {
                 return None;
             }
