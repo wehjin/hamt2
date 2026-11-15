@@ -44,13 +44,13 @@ impl SkyTrie {
     }
 
     /// Returns the value stored at `key`, or `None` if absent.
-    pub fn query(&self, key: impl Into<TrieValue>) -> Option<TrieValue> {
+    pub fn get(&self, key: impl Into<TrieValue>) -> Option<TrieValue> {
         map_base::query_value(self.root.clone(), HashKey::new(key.into()))
     }
 
     /// Returns the u32 value stored at `key`, or `None` if absent or not a u32.
     pub fn query_u32(&self, key: impl Into<TrieValue>) -> Option<u32> {
-        self.query(key).and_then(|value| value.as_u32())
+        self.get(key).and_then(|value| value.as_u32())
     }
 
     /// Returns all keys and values in this trie.
@@ -77,8 +77,8 @@ mod tests {
     fn insert_returns_new_trie() {
         let trie = SkyTrie::new();
         let next = trie.insert(7, 7);
-        assert_eq!(trie.query(7), None);
-        assert_eq!(next.query(7), Some(TrieValue::U32(7)));
+        assert_eq!(trie.get(7), None);
+        assert_eq!(next.get(7), Some(TrieValue::U32(7)));
     }
 
     #[test]
@@ -96,7 +96,7 @@ mod tests {
             Some(TrieValue::Trie(t)) => t,
             _ => panic!("expected trie"),
         };
-        assert_eq!(sub.query(3), Some(TrieValue::U32(42)));
+        assert_eq!(sub.get(3), Some(TrieValue::U32(42)));
         assert_eq!(trie.query_deep([1, 9]), None);
     }
 }

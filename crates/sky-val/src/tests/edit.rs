@@ -3,7 +3,7 @@ use crate::{SkyTrie, TrieValue};
 #[test]
 fn query_value_exists_works() {
     let m = SkyTrie::new().insert(32, 33);
-    let v = m.query(32);
+    let v = m.get(32);
     assert_eq!(v, Some(TrieValue::U32(33)));
 }
 

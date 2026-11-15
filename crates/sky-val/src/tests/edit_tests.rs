@@ -10,7 +10,7 @@ fn new_trie_is_empty() {
 fn insert_then_query() {
     let insert_value = TrieValue::U32(34);
     let trie = SkyTrie::new().insert(33, insert_value.clone());
-    let query_value = trie.query(33).unwrap();
+    let query_value = trie.get(33).unwrap();
     assert_eq!(query_value, insert_value);
 }
 

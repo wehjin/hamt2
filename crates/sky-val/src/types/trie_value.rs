@@ -27,7 +27,7 @@ impl TrieValue {
     /// variants are leaves with nothing below them.
     pub fn query(&self, key: impl Into<TrieValue>) -> TrieValue {
         match self {
-            TrieValue::Trie(trie) => trie.query(key).unwrap_or(TrieValue::Nil),
+            TrieValue::Trie(trie) => trie.get(key).unwrap_or(TrieValue::Nil),
             _ => TrieValue::Nil,
         }
     }
@@ -59,7 +59,7 @@ impl TrieValue {
     /// the stored value is `Nil`; leaves have no keys, so return `false`.
     pub fn contains(&self, key: impl Into<TrieValue>) -> bool {
         match self {
-            TrieValue::Trie(trie) => trie.query(key).is_some(),
+            TrieValue::Trie(trie) => trie.get(key).is_some(),
             _ => false,
         }
     }
