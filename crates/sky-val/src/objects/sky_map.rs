@@ -49,6 +49,16 @@ impl SkyMap {
         map_base::query_value_ref(&self.root, &key)
     }
 
+    /// Returns the value stored at the deep path `path`, or `None` if absent.
+    pub fn get_in<I>(&self, path: I) -> Option<&SkyValue>
+    where
+        I: IntoIterator,
+        I::Item: Into<SkyValue>,
+    {
+        let path: Vec<SkyValue> = path.into_iter().map(Into::into).collect();
+        map_base::query_value_deep_ref(&self.root, &path)
+    }
+
     /// Returns the u32 value stored at `key`, or `None` if absent or not a u32.
     pub fn query_u32(&self, key: impl Into<SkyValue>) -> Option<u32> {
         self.get(key).and_then(|value| value.as_u32())
@@ -57,16 +67,6 @@ impl SkyMap {
     /// Returns all keys and values in this trie.
     pub fn query_all(&self) -> Vec<(SkyValue, SkyValue)> {
         map_base::query_keys_values(self.root.clone())
-    }
-
-    /// Returns the value stored at the deep path `path`, or `None` if absent.
-    pub fn query_deep<I>(&self, path: I) -> Option<&SkyValue>
-    where
-        I: IntoIterator,
-        I::Item: Into<SkyValue>,
-    {
-        let path: Vec<SkyValue> = path.into_iter().map(Into::into).collect();
-        map_base::query_value_deep_ref(&self.root, &path)
     }
 }
 
@@ -86,18 +86,18 @@ mod tests {
     fn insert_deep_returns_new_trie() {
         let trie = SkyMap::new();
         let next = trie.insert_deep([1, 2, 3], 42);
-        assert_eq!(trie.query_deep([1, 2, 3]), None);
-        assert_eq!(next.query_deep([1, 2, 3]), Some(&SkyValue::U32(42)));
+        assert_eq!(trie.get_in([1, 2, 3]), None);
+        assert_eq!(next.get_in([1, 2, 3]), Some(&SkyValue::U32(42)));
     }
 
     #[test]
     fn query_deep_returns_trie() {
         let trie = SkyMap::new().insert_deep([1, 2, 3], 42);
-        let sub = match trie.query_deep([1, 2]) {
+        let sub = match trie.get_in([1, 2]) {
             Some(SkyValue::Map(t)) => t,
             _ => panic!("expected trie"),
         };
         assert_eq!(sub.get(3), Some(&SkyValue::U32(42)));
-        assert_eq!(trie.query_deep([1, 9]), None);
+        assert_eq!(trie.get_in([1, 9]), None);
     }
 }
