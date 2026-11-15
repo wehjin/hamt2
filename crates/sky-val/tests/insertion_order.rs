@@ -1,4 +1,4 @@
-use sky_val::{SkyMap, TrieValue};
+use sky_val::{SkyMap, SkyValue};
 use std::cmp::Ordering;
 use std::hash::{DefaultHasher, Hash, Hasher};
 
@@ -43,10 +43,10 @@ fn deep_paths_are_insertion_order_independent() {
 
 #[test]
 fn mixed_key_kinds_are_insertion_order_independent() {
-    let u32_key = TrieValue::U32(1);
-    let bytes_key = TrieValue::Bytes(b"two".to_vec());
-    let nil_key = TrieValue::Nil;
-    let trie_key = TrieValue::trie().insert(9, 9u32);
+    let u32_key = SkyValue::U32(1);
+    let bytes_key = SkyValue::Bytes(b"two".to_vec());
+    let nil_key = SkyValue::Nil;
+    let trie_key = SkyValue::map().insert(9, 9u32);
 
     let forward = SkyMap::new()
         .insert(u32_key.clone(), 1u32)

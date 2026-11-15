@@ -1,7 +1,7 @@
 use crate::services::map_base;
-use crate::{HashKey, MapBase, TrieValue};
+use crate::{HashKey, MapBase, SkyValue};
 
-pub fn query_value_deep(root: MapBase, key: &[TrieValue]) -> Option<TrieValue> {
+pub fn query_value_deep(root: MapBase, key: &[SkyValue]) -> Option<SkyValue> {
     assert!(!key.is_empty(), "empty deep path");
     let mut current_map_base = root;
     let last_index = key.len() - 1;
@@ -12,7 +12,7 @@ pub fn query_value_deep(root: MapBase, key: &[TrieValue]) -> Option<TrieValue> {
             }
             Some(value) => {
                 if i < last_index {
-                    let TrieValue::Map(sky_trie) = value else {
+                    let SkyValue::Map(sky_trie) = value else {
                         // A non-trie value has no sub-trie below it.
                         return None;
                     };

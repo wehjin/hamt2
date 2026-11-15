@@ -1,9 +1,9 @@
-use crate::TrieValue;
+use crate::SkyValue;
 use std::hash::{DefaultHasher, Hash, Hasher};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct HashKey {
-    value: TrieValue,
+    value: SkyValue,
     level: u32,
     hash: u32,
     hash_index: u32,
@@ -11,7 +11,7 @@ pub struct HashKey {
 }
 
 impl HashKey {
-    pub fn sync(&self, other: TrieValue) -> Self {
+    pub fn sync(&self, other: SkyValue) -> Self {
         let level = self.level;
         let hash = hash_key(&other, level);
         let hash_index = self.hash_index;
@@ -25,7 +25,7 @@ impl HashKey {
         }
     }
 
-    pub fn new(value: TrieValue) -> Self {
+    pub fn new(value: SkyValue) -> Self {
         let level = 1;
         let hash = hash_key(&value, level);
         let hash_index = 0;
@@ -53,10 +53,10 @@ impl HashKey {
         }
     }
 
-    pub fn as_value(&self) -> &TrieValue {
+    pub fn as_value(&self) -> &SkyValue {
         &self.value
     }
-    pub fn into_value(self) -> TrieValue {
+    pub fn into_value(self) -> SkyValue {
         self.value
     }
     pub fn map_index(&self) -> u8 {

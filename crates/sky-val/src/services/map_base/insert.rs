@@ -1,8 +1,8 @@
 use crate::services::base;
-use crate::{HashKey, KvTest, MapBase, TrieValue};
+use crate::{HashKey, KvTest, MapBase, SkyValue};
 use std::sync::Arc;
 
-pub fn insert_kv(map_base: MapBase, key: HashKey, value: TrieValue) -> MapBase {
+pub fn insert_kv(map_base: MapBase, key: HashKey, value: SkyValue) -> MapBase {
     let MapBase { map, base } = map_base;
     match map.try_base_index(&key) {
         Some(base_index) => {

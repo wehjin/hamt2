@@ -1,11 +1,11 @@
-use crate::{Base, HashKey, MapBase, Slot, SlotMap, TrieValue};
+use crate::{Base, HashKey, MapBase, Slot, SlotMap, SkyValue};
 use std::sync::Arc;
 
 pub fn two_kv(
     key: HashKey,
-    value: TrieValue,
+    value: SkyValue,
     key2: HashKey,
-    value2: TrieValue,
+    value2: SkyValue,
 ) -> MapBase {
     debug_assert!(key.as_value() != key2.as_value());
     debug_assert!(key.map_index() != key2.map_index());

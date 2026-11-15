@@ -66,27 +66,27 @@ fn current_vids(
 }
 
 pub(crate) fn with_update(
-    trie: &TrieValue,
+    trie: &SkyValue,
     aid: Ein,
     ein: Ein,
     val: Val,
     dir: Dir,
     tx_ein: Ein,
-) -> Result<TrieValue, TransactError> {
+) -> Result<SkyValue, TransactError> {
     let eid = ein.to_id();
     let aid = aid.to_id();
     let (trie, vid) = val_table::insert(trie, val)?;
     let tx = tx_ein.to_id();
     let eavt_key = [KEY_EAVT, eid, aid, vid.to_id(), tx];
     let aevt_key = [KEY_AEVT, aid, eid, vid.to_id(), tx];
-    let dir_val = TrieValue::U32(dir_to_u32(dir));
+    let dir_val = SkyValue::U32(dir_to_u32(dir));
     let trie = trie
         .insert_deep(eavt_key, dir_val.clone())
         .insert_deep(aevt_key, dir_val);
     Ok(trie)
 }
 
-pub fn list_entities(trie: &TrieValue) -> Vec<Ein> {
+pub fn list_entities(trie: &SkyValue) -> Vec<Ein> {
     trie.query_deep([KEY_EAVT])
         .query_all()
         .into_iter()
@@ -94,7 +94,7 @@ pub fn list_entities(trie: &TrieValue) -> Vec<Ein> {
         .collect()
 }
 
-pub fn list_entity_attributes(trie: &TrieValue, ein: Ein) -> Vec<Ein> {
+pub fn list_entity_attributes(trie: &SkyValue, ein: Ein) -> Vec<Ein> {
     trie.query_deep([KEY_EAVT, ein.to_id()])
         .query_all()
         .into_iter()
@@ -103,7 +103,7 @@ pub fn list_entity_attributes(trie: &TrieValue, ein: Ein) -> Vec<Ein> {
 }
 
 pub fn list_entity_fills(
-    trie: &TrieValue,
+    trie: &SkyValue,
     ein: Ein,
     attr_ein: Ein,
     cardinality: Cardinality,
@@ -116,7 +116,7 @@ pub fn list_entity_fills(
         .collect()
 }
 
-fn collect_entries_eavt(trie: &TrieValue, ein: Ein, attr_ein: Ein) -> Vec<(Vid, Ein, Dir)> {
+fn collect_entries_eavt(trie: &SkyValue, ein: Ein, attr_ein: Ein) -> Vec<(Vid, Ein, Dir)> {
     let mut entries = Vec::new();
     let ein_id = ein.to_id();
     let attr_id = attr_ein.to_id();
@@ -125,7 +125,7 @@ fn collect_entries_eavt(trie: &TrieValue, ein: Ein, attr_ein: Ein) -> Vec<(Vid, 
         let vid_id = vid.as_u32().expect("u32 key");
         let vt2 = trie.query_deep([KEY_EAVT, ein_id, attr_id, vid_id]);
         for (tx_ein, dir_val) in vt2.query_all() {
-            if let TrieValue::U32(dir) = dir_val {
+            if let SkyValue::U32(dir) = dir_val {
                 entries.push((
                     Vid::from_id(vid_id),
                     Ein::from(tx_ein.as_u32().expect("u32 key")),
@@ -138,7 +138,7 @@ fn collect_entries_eavt(trie: &TrieValue, ein: Ein, attr_ein: Ein) -> Vec<(Vid, 
 }
 
 pub fn ev_iter(
-    trie: &TrieValue,
+    trie: &SkyValue,
     a: Attr,
     schema: &Schema,
     order: &HashMap<Ein, u32>,
@@ -155,7 +155,7 @@ pub fn ev_iter(
             let vid_id = vid.as_u32().expect("u32 key");
             let vt2 = trie.query_deep([KEY_AEVT, aid, eid, vid_id]);
             for (tx_ein, dir_val) in vt2.query_all() {
-                if let TrieValue::U32(dir) = dir_val {
+                if let SkyValue::U32(dir) = dir_val {
                     entries.push((
                         Vid::from_id(vid_id),
                         Ein::from(tx_ein.as_u32().expect("u32 key")),
@@ -178,7 +178,7 @@ pub fn ev_iter(
 /// Current facts for a single attribute (AEVT index): every entity whose latest
 /// tx on `aid` was an add.
 pub fn facts_for_attr(
-    trie: &TrieValue,
+    trie: &SkyValue,
     aid: Ein,
     cardinality: Cardinality,
     order: &HashMap<Ein, u32>,
@@ -194,7 +194,7 @@ pub fn facts_for_attr(
             let vid_id = vid.as_u32().expect("u32 key");
             let vt2 = trie.query_deep([KEY_AEVT, aid_id, eid, vid_id]);
             for (tx_ein, dir_val) in vt2.query_all() {
-                if let TrieValue::U32(dir) = dir_val {
+                if let SkyValue::U32(dir) = dir_val {
                     entries.push((
                         Vid::from_id(vid_id),
                         Ein::from(tx_ein.as_u32().expect("u32 key")),
@@ -220,7 +220,7 @@ pub fn facts_for_attr(
 
 /// Current facts for a single entity (EAVT index): every attribute it has.
 pub fn facts_for_entity(
-    trie: &TrieValue,
+    trie: &SkyValue,
     eid: Ein,
     schema: &Schema,
     order: &HashMap<Ein, u32>,
@@ -244,7 +244,7 @@ pub fn facts_for_entity(
 }
 
 /// All current facts (full EAVT scan).
-pub fn all_facts(trie: &TrieValue, schema: &Schema, order: &HashMap<Ein, u32>) -> Vec<Fact> {
+pub fn all_facts(trie: &SkyValue, schema: &Schema, order: &HashMap<Ein, u32>) -> Vec<Fact> {
     let mut result = Vec::new();
     for eid in list_entities(trie) {
         result.extend(facts_for_entity(trie, eid, schema, order));
@@ -255,12 +255,12 @@ pub fn all_facts(trie: &TrieValue, schema: &Schema, order: &HashMap<Ein, u32>) -
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::trie::TrieValue;
+    use crate::trie::SkyValue;
     use crate::val;
 
     #[test]
     fn history_is_retained() {
-        let mut trie = TrieValue::trie();
+        let mut trie = SkyValue::map();
         let tx1 = Ein::random(&[1u8; 16]);
         let tx2 = Ein::random(&[2u8; 16]);
         let mut order = HashMap::new();

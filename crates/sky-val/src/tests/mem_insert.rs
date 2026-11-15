@@ -1,8 +1,8 @@
-use crate::{SkyMap, TrieValue};
+use crate::{SkyMap, SkyValue};
 use std::collections::HashMap;
 
-fn k(n: u32) -> TrieValue {
-    TrieValue::U32(n)
+fn k(n: u32) -> SkyValue {
+    SkyValue::U32(n)
 }
 
 #[test]
@@ -18,12 +18,12 @@ fn multiple_insertions_work() {
         .clone()
         .into_iter()
         .u32s()
-        .collect::<HashMap<TrieValue, u32>>();
+        .collect::<HashMap<SkyValue, u32>>();
     assert_eq!(values.get(&k(1)), Some(&1));
     let trie = trie.insert(2, 2);
-    assert_eq!(TrieValue::U32(1), trie.get(1).unwrap());
-    assert_eq!(TrieValue::U32(2), trie.get(2).unwrap());
-    let values = trie.into_iter().u32s().collect::<HashMap<TrieValue, u32>>();
+    assert_eq!(SkyValue::U32(1), trie.get(1).unwrap());
+    assert_eq!(SkyValue::U32(2), trie.get(2).unwrap());
+    let values = trie.into_iter().u32s().collect::<HashMap<SkyValue, u32>>();
     assert_eq!(values.get(&k(1)), Some(&1));
     assert_eq!(values.get(&k(2)), Some(&2));
 }
@@ -36,7 +36,7 @@ fn snapshot_queries_work() {
 
     let snap = trie.clone();
     assert_eq!(Some(42), snap.query_u32(1));
-    assert_eq!(Some(TrieValue::U32(242)), snap.query_deep([2, 42]));
+    assert_eq!(Some(SkyValue::U32(242)), snap.query_deep([2, 42]));
 }
 
 #[test]
@@ -50,7 +50,7 @@ fn multi_depth_saturation_in_multiple_edits_work() {
     // Check insertions are present.
     assert_eq!(Some(42), trie.query_u32(100));
     for a in 0u32..=32 {
-        assert_eq!(Some(TrieValue::U32(a)), trie.query_deep([3, a]));
+        assert_eq!(Some(SkyValue::U32(a)), trie.query_deep([3, a]));
     }
 
     // Deep insert values past root-block saturation at multiple sub-trie depths.
@@ -68,7 +68,7 @@ fn multi_depth_saturation_in_multiple_edits_work() {
 
     // Test post-commit insertions.
     for a in 0u32..=64 {
-        assert_eq!(Some(TrieValue::U32(a)), trie.query_deep([3, a]));
+        assert_eq!(Some(SkyValue::U32(a)), trie.query_deep([3, a]));
     }
 }
 
@@ -86,18 +86,18 @@ fn different_keys_store_different_values() {
     for i in &keys {
         trie = trie.insert(*i, *i);
     }
-    let values = trie.into_iter().u32s().collect::<HashMap<TrieValue, u32>>();
+    let values = trie.into_iter().u32s().collect::<HashMap<SkyValue, u32>>();
     let expected = keys
         .iter()
         .map(|key| (k(*key), *key))
-        .collect::<HashMap<TrieValue, u32>>();
+        .collect::<HashMap<SkyValue, u32>>();
     assert_eq!(values, expected);
 }
 
 #[test]
 fn deep_insertions_work_basic() {
     let trie = SkyMap::new().insert_deep([2, 42], 242);
-    assert_eq!(Some(TrieValue::U32(242)), trie.query_deep([2, 42]));
+    assert_eq!(Some(SkyValue::U32(242)), trie.query_deep([2, 42]));
 }
 
 #[test]
@@ -108,14 +108,14 @@ fn deep_insertions_work_with_saturated_root() {
     }
     {
         let value = trie.query_deep([4]);
-        let Some(TrieValue::Map(sky_trie)) = value else {
+        let Some(SkyValue::Map(sky_trie)) = value else {
             panic!("expected trie");
         };
         assert_eq!(1, sky_trie.root.map.slot_count());
     }
     {
         let value = trie.query_deep([4, 4]);
-        assert_eq!(Some(TrieValue::U32(4)), value);
+        assert_eq!(Some(SkyValue::U32(4)), value);
     }
     {
         let value = trie.query_deep([4, 1]);

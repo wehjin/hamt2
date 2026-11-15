@@ -1,6 +1,6 @@
-use crate::{HashKey, MapBase, TrieValue};
+use crate::{HashKey, MapBase, SkyValue};
 
-pub fn query_value(map_base: MapBase, key: HashKey) -> Option<TrieValue> {
+pub fn query_value(map_base: MapBase, key: HashKey) -> Option<SkyValue> {
     let MapBase { map, base } = map_base;
     match map.try_base_index(&key) {
         Some(base_index) => base.as_ref()[base_index].query_value(key),
@@ -8,7 +8,7 @@ pub fn query_value(map_base: MapBase, key: HashKey) -> Option<TrieValue> {
     }
 }
 
-pub fn query_keys_values(map_base: MapBase) -> Vec<(TrieValue, TrieValue)> {
+pub fn query_keys_values(map_base: MapBase) -> Vec<(SkyValue, SkyValue)> {
     let MapBase { map, base } = map_base;
     let mut out = Vec::new();
     let slot_count = map.slot_count();

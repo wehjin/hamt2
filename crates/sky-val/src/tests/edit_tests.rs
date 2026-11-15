@@ -1,4 +1,4 @@
-use crate::{SkyMap, TrieValue};
+use crate::{SkyMap, SkyValue};
 
 #[test]
 fn new_trie_is_empty() {
@@ -8,7 +8,7 @@ fn new_trie_is_empty() {
 
 #[test]
 fn insert_then_query() {
-    let insert_value = TrieValue::U32(34);
+    let insert_value = SkyValue::U32(34);
     let trie = SkyMap::new().insert(33, insert_value.clone());
     let query_value = trie.get(33).unwrap();
     assert_eq!(query_value, insert_value);
@@ -23,6 +23,6 @@ fn multiple_inserts_accumulate() {
     values.sort_by(|(a, _), (b, _)| a.cmp(b));
     assert_eq!(
         values,
-        vec![(TrieValue::U32(20), TrieValue::U32(21)), (TrieValue::U32(30), TrieValue::U32(31))]
+        vec![(SkyValue::U32(20), SkyValue::U32(21)), (SkyValue::U32(30), SkyValue::U32(31))]
     );
 }

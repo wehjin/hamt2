@@ -1,16 +1,16 @@
-use crate::{HashKey, MapBase, SkyMap, TrieValue};
+use crate::{HashKey, MapBase, SkyMap, SkyValue};
 use std::sync::Arc;
 
 #[derive(Debug, Clone, Eq, PartialEq, Ord, PartialOrd, Hash)]
 pub enum KeyValue {
-    Int { key: TrieValue, value: u32 },
-    Subtrie { key: TrieValue, value: MapBase },
-    Bytes { key: TrieValue, value: Arc<[u8]> },
-    Nil { key: TrieValue },
+    Int { key: SkyValue, value: u32 },
+    Subtrie { key: SkyValue, value: MapBase },
+    Bytes { key: SkyValue, value: Arc<[u8]> },
+    Nil { key: SkyValue },
 }
 
 impl KeyValue {
-    pub fn as_key(&self) -> &TrieValue {
+    pub fn as_key(&self) -> &SkyValue {
         match self {
             KeyValue::Int { key, .. } => key,
             KeyValue::Subtrie { key, .. } => key,
@@ -20,41 +20,41 @@ impl KeyValue {
     }
 
     /// Reconstructs the stored value as a `TrieValue` (`Bytes` is copied).
-    pub fn to_value(&self) -> TrieValue {
+    pub fn to_value(&self) -> SkyValue {
         match self {
-            KeyValue::Int { value, .. } => TrieValue::U32(*value),
-            KeyValue::Subtrie { value, .. } => TrieValue::Map(SkyMap {
+            KeyValue::Int { value, .. } => SkyValue::U32(*value),
+            KeyValue::Subtrie { value, .. } => SkyValue::Map(SkyMap {
                 root: value.clone(),
             }),
-            KeyValue::Bytes { value, .. } => TrieValue::Bytes(value.to_vec()),
-            KeyValue::Nil { .. } => TrieValue::Nil,
+            KeyValue::Bytes { value, .. } => SkyValue::Bytes(value.to_vec()),
+            KeyValue::Nil { .. } => SkyValue::Nil,
         }
     }
 
-    pub fn from_hash_key_trie_value(key: HashKey, value: TrieValue) -> KeyValue {
+    pub fn from_hash_key_trie_value(key: HashKey, value: SkyValue) -> KeyValue {
         Self::from_trie_key_trie_value(key.into_value(), value)
     }
 
-    pub fn from_trie_key_trie_value(key: TrieValue, value: TrieValue) -> KeyValue {
+    pub fn from_trie_key_trie_value(key: SkyValue, value: SkyValue) -> KeyValue {
         match value {
-            TrieValue::U32(n) => Self::Int { key, value: n },
-            TrieValue::Map(sky_trie) => Self::Subtrie {
+            SkyValue::U32(n) => Self::Int { key, value: n },
+            SkyValue::Map(sky_trie) => Self::Subtrie {
                 key,
                 value: sky_trie.root,
             },
-            TrieValue::Bytes(bytes) => Self::Bytes {
+            SkyValue::Bytes(bytes) => Self::Bytes {
                 key,
                 value: bytes.into(),
             },
-            TrieValue::Nil => Self::Nil { key },
+            SkyValue::Nil => Self::Nil { key },
         }
     }
 
-    pub fn to_trie_key_trie_value(&self) -> (TrieValue, TrieValue) {
+    pub fn to_trie_key_trie_value(&self) -> (SkyValue, SkyValue) {
         (self.as_key().clone(), self.to_value())
     }
 
-    pub fn replace_value(self, value: TrieValue) -> Self {
+    pub fn replace_value(self, value: SkyValue) -> Self {
         let key = self.as_key().clone();
         Self::from_trie_key_trie_value(key, value)
     }

@@ -1,12 +1,12 @@
 use crate::services::map_base;
-use crate::{Base, HashKey, Slot, TrieValue};
+use crate::{Base, HashKey, Slot, SkyValue};
 
 /// Makes a copy of `base` where the kv already at `index` is moved into a new
 /// base containing both the old kv and a new kv.
 ///
 /// #Effects
 /// This functions commits sub-bases into the write-policy.
-pub fn kick_kv(base: Base, index: usize, key: HashKey, value: TrieValue) -> Base {
+pub fn kick_kv(base: Base, index: usize, key: HashKey, value: SkyValue) -> Base {
     let post_slot = {
         let Slot::KeyValue(b_key_value) = base[index].clone() else {
             unreachable!("Should be a key-value slot, not a map-base slot:")
@@ -24,7 +24,7 @@ pub fn kick_kv(base: Base, index: usize, key: HashKey, value: TrieValue) -> Base
 ///
 /// #Effects
 /// This functions commits sub-bases into the write-policy.
-pub fn merge_kv(base: Base, index: usize, key: HashKey, value: TrieValue) -> Base {
+pub fn merge_kv(base: Base, index: usize, key: HashKey, value: SkyValue) -> Base {
     let pre_slot = base[index].clone();
     let post_slot = {
         let Slot::MapBase(pre_map_base) = pre_slot else {

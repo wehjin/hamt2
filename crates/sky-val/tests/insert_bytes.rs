@@ -1,4 +1,4 @@
-use sky_val::TrieValue;
+use sky_val::SkyValue;
 
 #[test]
 fn sequential_lengths() {
@@ -58,7 +58,7 @@ fn lengths_around_dword_boundaries() {
 }
 
 fn assert_byte_tests<const N: usize>(tests: [(u32, &[u8]); N]) {
-    let mut trie = TrieValue::trie();
+    let mut trie = SkyValue::map();
     for i in 0..tests.len() {
         let (id, value) = tests[i];
         let key = 100 + id;
@@ -67,7 +67,7 @@ fn assert_byte_tests<const N: usize>(tests: [(u32, &[u8]); N]) {
     for i in 0..tests.len() {
         let (id, value) = tests[i];
         let key = 100 + id;
-        let TrieValue::Bytes(bytes) = trie.query(key) else {
+        let SkyValue::Bytes(bytes) = trie.query(key) else {
             panic!("value should be bytes");
         };
         assert_eq!(&bytes, value)
