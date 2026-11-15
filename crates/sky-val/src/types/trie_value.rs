@@ -1,10 +1,10 @@
-use crate::SkyTrie;
+use crate::SkyMap;
 
 /// A trie key or stored value: a u32, a nested trie, raw bytes, or nil.
 #[derive(Debug, Clone, Eq, PartialEq, Ord, PartialOrd, Hash)]
 pub enum TrieValue {
     U32(u32),
-    Trie(SkyTrie),
+    Map(SkyMap),
     Bytes(Vec<u8>),
     Nil,
 }
@@ -12,7 +12,7 @@ pub enum TrieValue {
 impl TrieValue {
     /// A fresh, empty `Trie` variant — an empty trie wrapped as a `TrieValue`.
     pub fn trie() -> TrieValue {
-        TrieValue::Trie(SkyTrie::new())
+        TrieValue::Map(SkyMap::new())
     }
 
     /// The `u32` if this value is `U32`, otherwise `None`.
@@ -27,7 +27,7 @@ impl TrieValue {
     /// variants are leaves with nothing below them.
     pub fn query(&self, key: impl Into<TrieValue>) -> TrieValue {
         match self {
-            TrieValue::Trie(trie) => trie.get(key).unwrap_or(TrieValue::Nil),
+            TrieValue::Map(trie) => trie.get(key).unwrap_or(TrieValue::Nil),
             _ => TrieValue::Nil,
         }
     }
@@ -40,7 +40,7 @@ impl TrieValue {
         I::Item: Into<TrieValue>,
     {
         match self {
-            TrieValue::Trie(trie) => trie.query_deep(path).unwrap_or(TrieValue::Nil),
+            TrieValue::Map(trie) => trie.query_deep(path).unwrap_or(TrieValue::Nil),
             _ => TrieValue::Nil,
         }
     }
@@ -49,7 +49,7 @@ impl TrieValue {
     /// empty `Trie` yield an empty collection; leaf variants panic.
     pub fn query_all(&self) -> Vec<(TrieValue, TrieValue)> {
         match self {
-            TrieValue::Trie(trie) => trie.query_all(),
+            TrieValue::Map(trie) => trie.query_all(),
             TrieValue::Nil => Vec::new(),
             _ => panic!("cannot enumerate a leaf value"),
         }
@@ -59,7 +59,7 @@ impl TrieValue {
     /// the stored value is `Nil`; leaves have no keys, so return `false`.
     pub fn contains(&self, key: impl Into<TrieValue>) -> bool {
         match self {
-            TrieValue::Trie(trie) => trie.get(key).is_some(),
+            TrieValue::Map(trie) => trie.get(key).is_some(),
             _ => false,
         }
     }
@@ -68,8 +68,8 @@ impl TrieValue {
     /// fresh trie, `Trie` passes through, and leaf variants panic.
     pub fn insert(&self, key: impl Into<TrieValue>, value: impl Into<TrieValue>) -> TrieValue {
         match self {
-            TrieValue::Trie(trie) => TrieValue::Trie(trie.insert(key, value)),
-            TrieValue::Nil => TrieValue::Trie(SkyTrie::new().insert(key, value)),
+            TrieValue::Map(trie) => TrieValue::Map(trie.insert(key, value)),
+            TrieValue::Nil => TrieValue::Map(SkyMap::new().insert(key, value)),
             _ => panic!("cannot insert into a leaf value"),
         }
     }
@@ -82,16 +82,16 @@ impl TrieValue {
         I::Item: Into<TrieValue>,
     {
         match self {
-            TrieValue::Trie(trie) => TrieValue::Trie(trie.insert_deep(path, value)),
-            TrieValue::Nil => TrieValue::Trie(SkyTrie::new().insert_deep(path, value)),
+            TrieValue::Map(trie) => TrieValue::Map(trie.insert_deep(path, value)),
+            TrieValue::Nil => TrieValue::Map(SkyMap::new().insert_deep(path, value)),
             _ => panic!("cannot insert into a leaf value"),
         }
     }
 }
 
-impl From<SkyTrie> for TrieValue {
-    fn from(t: SkyTrie) -> Self {
-        Self::Trie(t)
+impl From<SkyMap> for TrieValue {
+    fn from(t: SkyMap) -> Self {
+        Self::Map(t)
     }
 }
 

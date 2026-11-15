@@ -1,4 +1,4 @@
-use crate::{SkyTrie, TrieValue};
+use crate::{SkyMap, TrieValue};
 use std::collections::HashMap;
 
 fn k(n: u32) -> TrieValue {
@@ -7,13 +7,13 @@ fn k(n: u32) -> TrieValue {
 
 #[test]
 fn max_u32_value_insertions_works() {
-    let trie = SkyTrie::new().insert(100, u32::MAX);
+    let trie = SkyMap::new().insert(100, u32::MAX);
     assert_eq!(trie.query_u32(100), Some(u32::MAX));
 }
 
 #[test]
 fn multiple_insertions_work() {
-    let trie = SkyTrie::new().insert(1, 1);
+    let trie = SkyMap::new().insert(1, 1);
     let values = trie
         .clone()
         .into_iter()
@@ -30,7 +30,7 @@ fn multiple_insertions_work() {
 
 #[test]
 fn snapshot_queries_work() {
-    let trie = SkyTrie::new()
+    let trie = SkyMap::new()
         .insert(1, 42)
         .insert_deep([2, 42], 242);
 
@@ -42,7 +42,7 @@ fn snapshot_queries_work() {
 #[test]
 fn multi_depth_saturation_in_multiple_edits_work() {
     // Insert values past root saturation.
-    let mut trie = SkyTrie::new().insert(100, 42);
+    let mut trie = SkyMap::new().insert(100, 42);
     for a in 0u32..=32 {
         trie = trie.insert_deep([3, a], a);
     }
@@ -74,7 +74,7 @@ fn multi_depth_saturation_in_multiple_edits_work() {
 
 #[test]
 fn later_insertion_overwrites_earlier_insertion() {
-    let trie = SkyTrie::new().insert(1, 42).insert(1, 43);
+    let trie = SkyMap::new().insert(1, 42).insert(1, 43);
     assert_eq!(Some(43), trie.query_u32(1));
 }
 
@@ -82,7 +82,7 @@ fn later_insertion_overwrites_earlier_insertion() {
 fn different_keys_store_different_values() {
     // 33 keys will saturate the root block.
     let keys = (0u32..=32).collect::<Vec<_>>();
-    let mut trie = SkyTrie::new();
+    let mut trie = SkyMap::new();
     for i in &keys {
         trie = trie.insert(*i, *i);
     }
@@ -96,19 +96,19 @@ fn different_keys_store_different_values() {
 
 #[test]
 fn deep_insertions_work_basic() {
-    let trie = SkyTrie::new().insert_deep([2, 42], 242);
+    let trie = SkyMap::new().insert_deep([2, 42], 242);
     assert_eq!(Some(TrieValue::U32(242)), trie.query_deep([2, 42]));
 }
 
 #[test]
 fn deep_insertions_work_with_saturated_root() {
-    let mut trie = SkyTrie::new();
+    let mut trie = SkyMap::new();
     for e in 0u32..=33 {
         trie = trie.insert_deep([e, e], e);
     }
     {
         let value = trie.query_deep([4]);
-        let Some(TrieValue::Trie(sky_trie)) = value else {
+        let Some(TrieValue::Map(sky_trie)) = value else {
             panic!("expected trie");
         };
         assert_eq!(1, sky_trie.root.map.slot_count());

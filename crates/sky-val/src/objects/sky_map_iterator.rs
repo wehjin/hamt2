@@ -1,12 +1,12 @@
-use crate::{Base, MapBase, SkyTrie, Slot, TrieValue};
+use crate::{Base, MapBase, SkyMap, Slot, TrieValue};
 use std::sync::Arc;
 
-pub struct SkyTrieIterator {
+pub struct SkyMapIterator {
     jobs: Vec<Job>,
 }
 
-impl SkyTrieIterator {
-    fn from_trie(trie: SkyTrie) -> Self {
+impl SkyMapIterator {
+    fn from_trie(trie: SkyMap) -> Self {
         let jobs = Job::start(&trie.root).into_iter().collect();
         Self { jobs }
     }
@@ -14,22 +14,22 @@ impl SkyTrieIterator {
     pub fn u32s(self) -> impl Iterator<Item = (TrieValue, u32)> {
         self.filter_map(|(k, v)| match v {
             TrieValue::U32(v) => Some((k, v)),
-            TrieValue::Trie(_) => None,
+            TrieValue::Map(_) => None,
             TrieValue::Bytes(_) => None,
             TrieValue::Nil => None,
         })
     }
-    pub fn tries(self) -> impl Iterator<Item = (TrieValue, SkyTrie)> {
+    pub fn tries(self) -> impl Iterator<Item = (TrieValue, SkyMap)> {
         self.filter_map(|(k, v)| match v {
             TrieValue::U32(_) => None,
-            TrieValue::Trie(v) => Some((k, v)),
+            TrieValue::Map(v) => Some((k, v)),
             TrieValue::Bytes(_) => None,
             TrieValue::Nil => None,
         })
     }
 }
 
-impl Iterator for SkyTrieIterator {
+impl Iterator for SkyMapIterator {
     type Item = (TrieValue, TrieValue);
 
     fn next(&mut self) -> Option<Self::Item> {
@@ -58,12 +58,12 @@ impl Iterator for SkyTrieIterator {
     }
 }
 
-impl IntoIterator for SkyTrie {
+impl IntoIterator for SkyMap {
     type Item = (TrieValue, TrieValue);
-    type IntoIter = SkyTrieIterator;
+    type IntoIter = SkyMapIterator;
 
     fn into_iter(self) -> Self::IntoIter {
-        SkyTrieIterator::from_trie(self)
+        SkyMapIterator::from_trie(self)
     }
 }
 

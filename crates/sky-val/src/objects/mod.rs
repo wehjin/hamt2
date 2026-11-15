@@ -1,5 +1,5 @@
-mod sky_trie;
-mod sky_trie_iterator;
+mod sky_map;
+mod sky_map_iterator;
 
-pub use sky_trie::*;
-pub use sky_trie_iterator::*;
+pub use sky_map::*;
+pub use sky_map_iterator::*;

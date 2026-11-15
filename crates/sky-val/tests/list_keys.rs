@@ -1,8 +1,8 @@
-use sky_val::{SkyTrie, TrieValue};
+use sky_val::{SkyMap, TrieValue};
 
 #[test]
 fn list_keys_works() {
-    let trie = SkyTrie::new().insert(33, 33).insert(34, 34);
+    let trie = SkyMap::new().insert(33, 33).insert(34, 34);
 
     let mut keys = trie.list_keys();
     keys.sort();

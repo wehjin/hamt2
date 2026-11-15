@@ -1,8 +1,8 @@
-use sky_val::{SkyTrie, TrieValue};
+use sky_val::{SkyMap, TrieValue};
 
 #[test]
 fn into_iter_yields_u32s() {
-    let trie = SkyTrie::new()
+    let trie = SkyMap::new()
         .insert(1, 1)
         .insert(2, 2)
         .insert_deep([3, 4], 34);
@@ -14,7 +14,7 @@ fn into_iter_yields_u32s() {
 
 #[test]
 fn into_iter_yields_tries() {
-    let trie = SkyTrie::new()
+    let trie = SkyMap::new()
         .insert(1, 1)
         .insert(2, 2)
         .insert_deep([3, 4], 34);
@@ -26,13 +26,13 @@ fn into_iter_yields_tries() {
 
 #[test]
 fn into_iter_empty() {
-    let trie = SkyTrie::new();
+    let trie = SkyMap::new();
     assert!(trie.into_iter().collect::<Vec<_>>().is_empty());
 }
 
 #[test]
 fn into_iter_single() {
-    let trie = SkyTrie::new().insert(7, 7);
+    let trie = SkyMap::new().insert(7, 7);
     assert_eq!(
         vec![(TrieValue::U32(7), TrieValue::U32(7))],
         trie.into_iter().collect::<Vec<_>>()
@@ -41,7 +41,7 @@ fn into_iter_single() {
 
 #[test]
 fn into_iter_many() {
-    let mut trie = SkyTrie::new();
+    let mut trie = SkyMap::new();
     for key in 0u32..35 {
         trie = trie.insert(key, key);
     }

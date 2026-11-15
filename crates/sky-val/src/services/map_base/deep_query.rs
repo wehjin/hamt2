@@ -12,7 +12,7 @@ pub fn query_value_deep(root: MapBase, key: &[TrieValue]) -> Option<TrieValue> {
             }
             Some(value) => {
                 if i < last_index {
-                    let TrieValue::Trie(sky_trie) = value else {
+                    let TrieValue::Map(sky_trie) = value else {
                         // A non-trie value has no sub-trie below it.
                         return None;
                     };

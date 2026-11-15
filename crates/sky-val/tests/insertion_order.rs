@@ -1,4 +1,4 @@
-use sky_val::{SkyTrie, TrieValue};
+use sky_val::{SkyMap, TrieValue};
 use std::cmp::Ordering;
 use std::hash::{DefaultHasher, Hash, Hasher};
 
@@ -11,8 +11,8 @@ fn hash_of<T: Hash>(value: &T) -> u64 {
 
 #[test]
 fn flat_keys_are_insertion_order_independent() {
-    let mut forward = SkyTrie::new();
-    let mut reverse = SkyTrie::new();
+    let mut forward = SkyMap::new();
+    let mut reverse = SkyMap::new();
     for key in 0u32..=200 {
         forward = forward.insert(key, key);
     }
@@ -27,8 +27,8 @@ fn flat_keys_are_insertion_order_independent() {
 
 #[test]
 fn deep_paths_are_insertion_order_independent() {
-    let mut forward = SkyTrie::new();
-    let mut reverse = SkyTrie::new();
+    let mut forward = SkyMap::new();
+    let mut reverse = SkyMap::new();
     for key in 0u32..=40 {
         forward = forward.insert_deep([0, key], key);
     }
@@ -48,12 +48,12 @@ fn mixed_key_kinds_are_insertion_order_independent() {
     let nil_key = TrieValue::Nil;
     let trie_key = TrieValue::trie().insert(9, 9u32);
 
-    let forward = SkyTrie::new()
+    let forward = SkyMap::new()
         .insert(u32_key.clone(), 1u32)
         .insert(bytes_key.clone(), 2u32)
         .insert(nil_key.clone(), 3u32)
         .insert(trie_key.clone(), 4u32);
-    let reverse = SkyTrie::new()
+    let reverse = SkyMap::new()
         .insert(trie_key.clone(), 4u32)
         .insert(nil_key.clone(), 3u32)
         .insert(bytes_key.clone(), 2u32)
@@ -66,8 +66,8 @@ fn mixed_key_kinds_are_insertion_order_independent() {
 
 #[test]
 fn differing_histories_converge_to_same_value() {
-    let a = SkyTrie::new().insert(1, 1u32).insert(2, 2u32).insert(1, 3u32);
-    let b = SkyTrie::new().insert(2, 2u32).insert(1, 3u32);
+    let a = SkyMap::new().insert(1, 1u32).insert(2, 2u32).insert(1, 3u32);
+    let b = SkyMap::new().insert(2, 2u32).insert(1, 3u32);
 
     assert_eq!(a, b);
     assert_eq!(hash_of(&a), hash_of(&b));

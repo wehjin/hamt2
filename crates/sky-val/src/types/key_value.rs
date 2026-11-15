@@ -1,4 +1,4 @@
-use crate::{HashKey, MapBase, SkyTrie, TrieValue};
+use crate::{HashKey, MapBase, SkyMap, TrieValue};
 use std::sync::Arc;
 
 #[derive(Debug, Clone, Eq, PartialEq, Ord, PartialOrd, Hash)]
@@ -23,7 +23,7 @@ impl KeyValue {
     pub fn to_value(&self) -> TrieValue {
         match self {
             KeyValue::Int { value, .. } => TrieValue::U32(*value),
-            KeyValue::Subtrie { value, .. } => TrieValue::Trie(SkyTrie {
+            KeyValue::Subtrie { value, .. } => TrieValue::Map(SkyMap {
                 root: value.clone(),
             }),
             KeyValue::Bytes { value, .. } => TrieValue::Bytes(value.to_vec()),
@@ -38,7 +38,7 @@ impl KeyValue {
     pub fn from_trie_key_trie_value(key: TrieValue, value: TrieValue) -> KeyValue {
         match value {
             TrieValue::U32(n) => Self::Int { key, value: n },
-            TrieValue::Trie(sky_trie) => Self::Subtrie {
+            TrieValue::Map(sky_trie) => Self::Subtrie {
                 key,
                 value: sky_trie.root,
             },

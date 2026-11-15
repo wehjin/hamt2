@@ -1,4 +1,4 @@
-# SkyTrie hashing performance — ad-hoc findings
+# SkyMap hashing performance — ad-hoc findings
 
 Bottom line from a quick timing run: **hashing is not the bottleneck.** The measured
 cost of insert/query/iterate is dominated by allocation and structural copying, not by
@@ -13,15 +13,15 @@ the routing hash. Hash-tuning should be deprioritized in favor of structural wor
 
 ## Numbers
 
-| case | ns/op |
-| --- | --- |
-| flat insert `u32` | 1 541 |
-| flat query `u32` | 157 |
-| deep insert `u32` ×5 | 1 831 |
-| deep query `u32` ×5 | 327 |
-| insert `bytes` (short) | 1 988 |
-| query `bytes` (short) | 164 |
-| `query_all` 200k keys | 11.8 ms/call — **59 ns/key** |
+| case                   | ns/op                        |
+|------------------------|------------------------------|
+| flat insert `u32`      | 1 541                        |
+| flat query `u32`       | 157                          |
+| deep insert `u32` ×5   | 1 831                        |
+| deep query `u32` ×5    | 327                          |
+| insert `bytes` (short) | 1 988                        |
+| query `bytes` (short)  | 164                          |
+| `query_all` 200k keys  | 11.8 ms/call — **59 ns/key** |
 
 ## Findings
 
@@ -41,7 +41,7 @@ the routing hash. Hash-tuning should be deprioritized in favor of structural wor
 
 ## Pivot
 
-If SkyTrie throughput is the goal, the levers that actually move these numbers are
+If SkyMap throughput is the goal, the levers that actually move these numbers are
 structural, not hashing:
 
 - Stream results instead of materializing `Vec`s in iteration (cuts the per-leaf `Vec`

@@ -4,17 +4,17 @@ use crate::{HashKey, MapBase, TrieValue, map_base};
 /// sharing via `Arc`), and every insert returns a new trie, leaving the
 /// original unchanged.
 #[derive(Debug, Clone, Eq, PartialEq, Ord, PartialOrd, Hash)]
-pub struct SkyTrie {
+pub struct SkyMap {
     pub(crate) root: MapBase,
 }
 
-impl Default for SkyTrie {
+impl Default for SkyMap {
     fn default() -> Self {
         Self::new()
     }
 }
 
-impl SkyTrie {
+impl SkyMap {
     pub fn new() -> Self {
         Self {
             root: MapBase::empty(),
@@ -26,21 +26,21 @@ impl SkyTrie {
     }
 
     /// Inserts `value` at `key`, returning a new trie. The original is unchanged.
-    pub fn insert(&self, key: impl Into<TrieValue>, value: impl Into<TrieValue>) -> SkyTrie {
+    pub fn insert(&self, key: impl Into<TrieValue>, value: impl Into<TrieValue>) -> SkyMap {
         let root = map_base::insert_kv(self.root.clone(), HashKey::new(key.into()), value.into());
-        SkyTrie { root }
+        SkyMap { root }
     }
 
     /// Inserts `value` at the deep path `path`, returning a new trie. The
     /// original is unchanged.
-    pub fn insert_deep<I>(&self, path: I, value: impl Into<TrieValue>) -> SkyTrie
+    pub fn insert_deep<I>(&self, path: I, value: impl Into<TrieValue>) -> SkyMap
     where
         I: IntoIterator,
         I::Item: Into<TrieValue>,
     {
         let path: Vec<TrieValue> = path.into_iter().map(Into::into).collect();
         let root = map_base::insert_kv_deep(self.root.clone(), &path, value.into());
-        SkyTrie { root }
+        SkyMap { root }
     }
 
     /// Returns the value stored at `key`, or `None` if absent.
@@ -71,11 +71,11 @@ impl SkyTrie {
 
 #[cfg(test)]
 mod tests {
-    use crate::{SkyTrie, TrieValue};
+    use crate::{SkyMap, TrieValue};
 
     #[test]
     fn insert_returns_new_trie() {
-        let trie = SkyTrie::new();
+        let trie = SkyMap::new();
         let next = trie.insert(7, 7);
         assert_eq!(trie.get(7), None);
         assert_eq!(next.get(7), Some(TrieValue::U32(7)));
@@ -83,7 +83,7 @@ mod tests {
 
     #[test]
     fn insert_deep_returns_new_trie() {
-        let trie = SkyTrie::new();
+        let trie = SkyMap::new();
         let next = trie.insert_deep([1, 2, 3], 42);
         assert_eq!(trie.query_deep([1, 2, 3]), None);
         assert_eq!(next.query_deep([1, 2, 3]), Some(TrieValue::U32(42)));
@@ -91,9 +91,9 @@ mod tests {
 
     #[test]
     fn query_deep_returns_trie() {
-        let trie = SkyTrie::new().insert_deep([1, 2, 3], 42);
+        let trie = SkyMap::new().insert_deep([1, 2, 3], 42);
         let sub = match trie.query_deep([1, 2]) {
-            Some(TrieValue::Trie(t)) => t,
+            Some(TrieValue::Map(t)) => t,
             _ => panic!("expected trie"),
         };
         assert_eq!(sub.get(3), Some(TrieValue::U32(42)));

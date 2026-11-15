@@ -1,5 +1,5 @@
 use crate::services::map_base;
-use crate::{HashKey, MapBase, SkyTrie, TrieValue};
+use crate::{HashKey, MapBase, SkyMap, TrieValue};
 
 /// Inserts `value` at the deep path `key`, rebuilding the path from the leaf
 /// back to the root. Unchanged subtries are shared, so this is a persistent
@@ -19,14 +19,14 @@ pub fn insert_kv_deep(root: MapBase, key: &[TrieValue], value: TrieValue) -> Map
             map_base::insert_kv(mb, HashKey::new(head.clone()), value)
         } else {
             let child = match map_base::query_value(mb.clone(), HashKey::new(head.clone())) {
-                Some(TrieValue::Trie(sky_trie)) => sky_trie.root,
+                Some(TrieValue::Map(sky_trie)) => sky_trie.root,
                 _ => MapBase::empty(),
             };
             let new_child = go(child, rest, value);
             map_base::insert_kv(
                 mb,
                 HashKey::new(head.clone()),
-                TrieValue::Trie(SkyTrie { root: new_child }),
+                TrieValue::Map(SkyMap { root: new_child }),
             )
         }
     }

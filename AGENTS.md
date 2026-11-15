@@ -34,7 +34,7 @@ Datomic layer), `sky-tui` (a terminal UI), and `universal-hash` (the hashing pri
 Read top-down; each layer builds on the one below.
 
 1. `crates/universal-hash` — the single hashing primitive, `universal_hash::hash(bytes, level)`.
-2. `crates/sky-val` — the HAMT. Immutable and persistent. `SkyTrie` is the store; `TrieValue` (scalar, nested
+2. `crates/sky-val` — the HAMT. Immutable and persistent. `SkyMap` is the store; `TrieValue` (scalar, nested
    trie, bytes, or nil) is the public value type.
 3. `crates/sky-db` — the Datomic layer; re-exports `sky_trie` as `trie`.
     - `objects/` — `Pod`, an immutable index snapshot holding the schema, a `TrieValue`, and the tx order; plus
