@@ -13,6 +13,6 @@ pub use errors::*;
 pub use objects::*;
 pub use peer::*;
 pub use services::*;
-pub use sky_trie as trie;
+pub use sky_val as trie;
 pub use traits::*;
 pub use types::*;

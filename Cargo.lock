@@ -4197,16 +4197,12 @@ dependencies = [
  "iroh-gossip",
  "postcard",
  "serde",
- "sky-trie",
+ "sky-val",
  "tempfile",
  "thiserror 2.0.20",
  "tokio",
  "universal-hash 0.1.0",
 ]
-
-[[package]]
-name = "sky-trie"
-version = "0.1.0"
 
 [[package]]
 name = "sky-tui"
@@ -4216,6 +4212,10 @@ dependencies = [
  "sky-db",
  "tokio",
 ]
+
+[[package]]
+name = "sky-val"
+version = "0.1.0"
 
 [[package]]
 name = "slab"

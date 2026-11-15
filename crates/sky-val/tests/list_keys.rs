@@ -1,4 +1,4 @@
-use sky_trie::{SkyTrie, TrieValue};
+use sky_val::{SkyTrie, TrieValue};
 
 #[test]
 fn list_keys_works() {

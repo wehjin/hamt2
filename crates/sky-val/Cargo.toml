@@ -1,5 +1,5 @@
 [package]
-name = "sky-trie"
+name = "sky-val"
 version.workspace = true
 edition.workspace = true
 

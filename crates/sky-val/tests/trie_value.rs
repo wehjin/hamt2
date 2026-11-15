@@ -1,4 +1,4 @@
-use sky_trie::TrieValue;
+use sky_val::TrieValue;
 
 #[test]
 fn query_passes_through_trie() {

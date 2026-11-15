@@ -1,7 +1,7 @@
 # AGENTS.md
 
 Datomic-like database in Rust (edition 2024), built on persistent Hash Array Mapped Tries (HAMT). It is fully
-in-memory — there is no file persistence. The workspace has four crates: `sky-trie` (the HAMT), `sky-db` (the
+in-memory — there is no file persistence. The workspace has four crates: `sky-val` (the HAMT), `sky-db` (the
 Datomic layer), `sky-tui` (a terminal UI), and `universal-hash` (the hashing primitive). No CI, no README.
 
 ## Conventions
@@ -23,7 +23,7 @@ Datomic layer), `sky-tui` (a terminal UI), and `universal-hash` (the hashing pri
 
 ## Commands
 
-- `cargo test` — all workspace tests (unit `#[cfg(test)]` and `tests/` integration). `sky-trie` tests are
+- `cargo test` — all workspace tests (unit `#[cfg(test)]` and `tests/` integration). `sky-val` tests are
   synchronous; `sky-db` peer/replay tests are async.
 - `cargo nextest run` — optional (`.config/nextest.toml` is present).
 - `cargo clippy` — lint/check (the LSP check command).
@@ -34,7 +34,7 @@ Datomic layer), `sky-tui` (a terminal UI), and `universal-hash` (the hashing pri
 Read top-down; each layer builds on the one below.
 
 1. `crates/universal-hash` — the single hashing primitive, `universal_hash::hash(bytes, level)`.
-2. `crates/sky-trie` — the HAMT. Immutable and persistent. `SkyTrie` is the store; `TrieValue` (scalar, nested
+2. `crates/sky-val` — the HAMT. Immutable and persistent. `SkyTrie` is the store; `TrieValue` (scalar, nested
    trie, bytes, or nil) is the public value type.
 3. `crates/sky-db` — the Datomic layer; re-exports `sky_trie` as `trie`.
     - `objects/` — `Pod`, an immutable index snapshot holding the schema, a `TrieValue`, and the tx order; plus
