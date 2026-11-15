@@ -7,8 +7,8 @@ use crate::{HashKey, MapBase, SkyTrie, TrieValue};
 ///
 /// An intermediate key that is absent (or holds a non-subtrie value) is treated
 /// as an empty subtrie, so the path is created as needed.
-pub fn insert_kv_deep<const N: usize>(root: MapBase, key: [i32; N], value: TrieValue) -> MapBase {
-    fn go(mb: MapBase, key: &[i32], value: TrieValue) -> MapBase {
+pub fn insert_kv_deep<const N: usize>(root: MapBase, key: [u32; N], value: TrieValue) -> MapBase {
+    fn go(mb: MapBase, key: &[u32], value: TrieValue) -> MapBase {
         let Some((&head, rest)) = key.split_first() else {
             return mb;
         };

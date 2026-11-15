@@ -57,7 +57,7 @@ fn lengths_around_dword_boundaries() {
     assert_byte_tests(tests);
 }
 
-fn assert_byte_tests<const N: usize>(tests: [(i32, &[u8]); N]) {
+fn assert_byte_tests<const N: usize>(tests: [(u32, &[u8]); N]) {
     let mut trie = TrieValue::trie();
     for i in 0..tests.len() {
         let (id, value) = tests[i];

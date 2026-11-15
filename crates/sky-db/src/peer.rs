@@ -60,7 +60,7 @@ pub async fn create(
 
     let db_spec = db_spec.into();
     let nonce = rand_nonce();
-    let tx_ein = Ein::tx(&nonce);
+    let tx_ein = Ein::random(&nonce);
     let mut genesis = Vec::new();
     for spec in db_spec.as_ref() {
         let ein = Ein::attr(&spec.attr);

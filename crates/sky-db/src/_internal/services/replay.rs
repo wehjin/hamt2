@@ -48,7 +48,7 @@ pub fn replay(txs: Vec<Tx>) -> anyhow::Result<Index> {
     let mut order_map = HashMap::new();
     for (i, hash) in order.iter().enumerate() {
         let tx = &map[hash];
-        let tx_ein = Ein::tx(&tx.nonce);
+        let tx_ein = Ein::random(&tx.nonce);
         order_map.insert(tx_ein, i as u32);
         apply_tx(&mut trie, &mut schema, tx, tx_ein)?;
     }

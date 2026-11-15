@@ -13,7 +13,7 @@ pub fn kick_kv(base: Base, index: usize, key: HashKey, value: TrieValue) -> Base
         };
         let (b_key, b_value) = b_key_value.to_trie_key_trie_value();
         let b_key = key.sync(b_key);
-        debug_assert!(b_key.i32() != key.i32());
+        debug_assert!(b_key.value() != key.value());
         Slot::two_kv(b_key.next(), b_value, key.next(), value)
     };
     base.replace_slot(index, post_slot)

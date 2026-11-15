@@ -17,7 +17,7 @@ impl TrieValue {
 
     /// Returns the value stored at `key`, or `Nil` if absent. Non-`Trie`
     /// variants are leaves with nothing below them.
-    pub fn query(&self, key: i32) -> TrieValue {
+    pub fn query(&self, key: u32) -> TrieValue {
         match self {
             TrieValue::Trie(trie) => trie.query(key).unwrap_or(TrieValue::Nil),
             _ => TrieValue::Nil,
@@ -26,7 +26,7 @@ impl TrieValue {
 
     /// Returns the value stored at the deep path `key`, or `Nil` if absent.
     /// Non-`Trie` variants are leaves with nothing below them.
-    pub fn query_deep<const N: usize>(&self, key: [i32; N]) -> TrieValue {
+    pub fn query_deep<const N: usize>(&self, key: [u32; N]) -> TrieValue {
         match self {
             TrieValue::Trie(trie) => trie.query_deep(key).unwrap_or(TrieValue::Nil),
             _ => TrieValue::Nil,
@@ -35,7 +35,7 @@ impl TrieValue {
 
     /// Returns all `(key, value)` pairs in this value's trie. `Nil` and an
     /// empty `Trie` yield an empty collection; leaf variants panic.
-    pub fn query_all(&self) -> Vec<(i32, TrieValue)> {
+    pub fn query_all(&self) -> Vec<(u32, TrieValue)> {
         match self {
             TrieValue::Trie(trie) => trie.query_all(),
             TrieValue::Nil => Vec::new(),
@@ -45,7 +45,7 @@ impl TrieValue {
 
     /// Returns whether `key` is present. For a `Trie`, this is true even when
     /// the stored value is `Nil`; leaves have no keys, so return `false`.
-    pub fn contains(&self, key: i32) -> bool {
+    pub fn contains(&self, key: u32) -> bool {
         match self {
             TrieValue::Trie(trie) => trie.query(key).is_some(),
             _ => false,
@@ -54,7 +54,7 @@ impl TrieValue {
 
     /// Inserts `value` at `key` into a new `TrieValue`. `Nil` promotes to a
     /// fresh trie, `Trie` passes through, and leaf variants panic.
-    pub fn insert(&self, key: i32, value: impl Into<TrieValue>) -> TrieValue {
+    pub fn insert(&self, key: u32, value: impl Into<TrieValue>) -> TrieValue {
         match self {
             TrieValue::Trie(trie) => TrieValue::Trie(trie.insert(key, value)),
             TrieValue::Nil => TrieValue::Trie(SkyTrie::new().insert(key, value)),
@@ -64,7 +64,7 @@ impl TrieValue {
 
     /// Inserts `value` at the deep path `key` into a new `TrieValue`. `Nil`
     /// promotes to a fresh trie, `Trie` passes through, and leaf variants panic.
-    pub fn insert_deep<const N: usize>(&self, key: [i32; N], value: impl Into<TrieValue>) -> TrieValue {
+    pub fn insert_deep<const N: usize>(&self, key: [u32; N], value: impl Into<TrieValue>) -> TrieValue {
         match self {
             TrieValue::Trie(trie) => TrieValue::Trie(trie.insert_deep(key, value)),
             TrieValue::Nil => TrieValue::Trie(SkyTrie::new().insert_deep(key, value)),

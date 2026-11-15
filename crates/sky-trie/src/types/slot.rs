@@ -38,7 +38,7 @@ impl Slot {
         let key_value = key_value.replace_value(value);
         Slot::KeyValue(key_value)
     }
-    pub fn query_key_values(&self) -> Vec<(i32, TrieValue)> {
+    pub fn query_key_values(&self) -> Vec<(u32, TrieValue)> {
         match self {
             Slot::KeyValue(key_value) => {
                 let key_value = key_value.to_trie_key_trie_value();
@@ -51,7 +51,7 @@ impl Slot {
         match self {
             Slot::KeyValue(kv) => {
                 let (k, v) = kv.to_trie_key_trie_value();
-                if k != key.i32() { None } else { Some(v) }
+                if k != key.value() { None } else { Some(v) }
             }
             Slot::MapBase(map_base) => query_value(map_base.clone(), key.next()),
         }
@@ -60,7 +60,7 @@ impl Slot {
         match self {
             Slot::KeyValue(key_value) => {
                 let (slot_key, slot_value) = key_value.to_trie_key_trie_value();
-                if key.i32() == slot_key {
+                if key.value() == slot_key {
                     if value == &slot_value {
                         KvTest::SameValue
                     } else {

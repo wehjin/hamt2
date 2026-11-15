@@ -73,10 +73,10 @@ pub(crate) fn with_update(
     dir: Dir,
     tx_ein: Ein,
 ) -> Result<TrieValue, TransactError> {
-    let eid = ein.to_i32();
-    let aid = aid.to_i32();
+    let eid = ein.to_id();
+    let aid = aid.to_id();
     let (trie, vid) = val_table::insert(trie, val)?;
-    let tx = tx_ein.to_i32();
+    let tx = tx_ein.to_id();
     let eavt_key = [KEY_EAVT, eid, aid, vid.to_id(), tx];
     let aevt_key = [KEY_AEVT, aid, eid, vid.to_id(), tx];
     let dir_val = TrieValue::U32(dir_to_u32(dir));
@@ -95,7 +95,7 @@ pub fn list_entities(trie: &TrieValue) -> Vec<Ein> {
 }
 
 pub fn list_entity_attributes(trie: &TrieValue, ein: Ein) -> Vec<Ein> {
-    trie.query_deep([KEY_EAVT, ein.to_i32()])
+    trie.query_deep([KEY_EAVT, ein.to_id()])
         .query_all()
         .into_iter()
         .map(|(key, _)| Ein::from(key))
@@ -118,9 +118,9 @@ pub fn list_entity_fills(
 
 fn collect_entries_eavt(trie: &TrieValue, ein: Ein, attr_ein: Ein) -> Vec<(Vid, Ein, Dir)> {
     let mut entries = Vec::new();
-    let vt = trie.query_deep([KEY_EAVT, ein.to_i32(), attr_ein.to_i32()]);
+    let vt = trie.query_deep([KEY_EAVT, ein.to_id(), attr_ein.to_id()]);
     for (vid, _) in vt.query_all() {
-        let vt2 = trie.query_deep([KEY_EAVT, ein.to_i32(), attr_ein.to_i32(), vid]);
+        let vt2 = trie.query_deep([KEY_EAVT, ein.to_id(), attr_ein.to_id(), vid]);
         for (tx_ein, dir_val) in vt2.query_all() {
             if let TrieValue::U32(dir) = dir_val {
                 entries.push((Vid::from_id(vid), Ein::from(tx_ein), dir_from_u32(dir)));
@@ -135,8 +135,8 @@ pub fn ev_iter(
     a: Attr,
     schema: &Schema,
     order: &HashMap<Ein, u32>,
-) -> impl Iterator<Item = (i32, Val)> {
-    let aid = schema[a.clone()].ein().to_i32();
+) -> impl Iterator<Item = (u32, Val)> {
+    let aid = schema[a.clone()].ein().to_id();
     let cardinality = schema[a].cardinality();
     let mut result = Vec::new();
     let evt = trie.query_deep([KEY_AEVT, aid]);
@@ -171,12 +171,12 @@ pub fn facts_for_attr(
     order: &HashMap<Ein, u32>,
 ) -> Vec<Fact> {
     let mut result = Vec::new();
-    let evt = trie.query_deep([KEY_AEVT, aid.to_i32()]);
+    let evt = trie.query_deep([KEY_AEVT, aid.to_id()]);
     for (eid, _) in evt.query_all() {
         let mut entries = Vec::new();
-        let vt = trie.query_deep([KEY_AEVT, aid.to_i32(), eid]);
+        let vt = trie.query_deep([KEY_AEVT, aid.to_id(), eid]);
         for (vid, _) in vt.query_all() {
-            let vt2 = trie.query_deep([KEY_AEVT, aid.to_i32(), eid, vid]);
+            let vt2 = trie.query_deep([KEY_AEVT, aid.to_id(), eid, vid]);
             for (tx_ein, dir_val) in vt2.query_all() {
                 if let TrieValue::U32(dir) = dir_val {
                     entries.push((Vid::from_id(vid), Ein::from(tx_ein), dir_from_u32(dir)));
@@ -241,8 +241,8 @@ mod tests {
     #[test]
     fn history_is_retained() {
         let mut trie = TrieValue::trie();
-        let tx1 = Ein::tx(&[1u8; 16]);
-        let tx2 = Ein::tx(&[2u8; 16]);
+        let tx1 = Ein::random(&[1u8; 16]);
+        let tx2 = Ein::random(&[2u8; 16]);
         let mut order = HashMap::new();
         order.insert(tx1, 0);
         order.insert(tx2, 1);

@@ -5,8 +5,8 @@ pub struct DeepKey<const N: usize> {
     keys: [HashKey; N],
 }
 
-impl<const N: usize> From<[i32; N]> for DeepKey<N> {
-    fn from(key: [i32; N]) -> Self {
+impl<const N: usize> From<[u32; N]> for DeepKey<N> {
+    fn from(key: [u32; N]) -> Self {
         let mut keys = [HashKey::INVALID; N];
         for i in 0..N {
             keys[i] = HashKey::new(key[i]);

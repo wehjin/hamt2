@@ -1,7 +1,7 @@
 use crate::services::map_base;
 use crate::{DeepKey, MapBase, TrieValue};
 
-pub fn query_value_deep<const N: usize>(root: MapBase, key: [i32; N]) -> Option<TrieValue> {
+pub fn query_value_deep<const N: usize>(root: MapBase, key: [u32; N]) -> Option<TrieValue> {
     let deep_key = DeepKey::from(key);
     let mut current_map_base = root.clone();
     let last_index = N - 1;

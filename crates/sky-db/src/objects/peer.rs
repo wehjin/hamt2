@@ -53,7 +53,7 @@ impl Transact for Peer {
             return Ok(self);
         }
         let nonce = rand_nonce();
-        let tx_ein = Ein::tx(&nonce);
+        let tx_ein = Ein::random(&nonce);
         // Resolve temp entities and build the full datom set.
         let ent_eid = EntEid::new(&datoms);
         let mut all = Vec::new();

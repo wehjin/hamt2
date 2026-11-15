@@ -1,8 +1,8 @@
 use universal_hash;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Ord, PartialOrd)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct HashKey {
-    value: i32,
+    value: u32,
     level: u32,
     hash: u32,
     hash_index: u32,
@@ -11,16 +11,16 @@ pub struct HashKey {
 
 impl HashKey {
     pub const INVALID: Self = Self {
-        value: -1,
+        value: 0,
         level: 0,
         hash: 0,
         hash_index: 0,
         map_index: 0,
     };
 
-    pub fn sync(&self, other: i32) -> Self {
+    pub fn sync(&self, other: u32) -> Self {
         let level = self.level;
-        let hash = hash_key(other as u32, level);
+        let hash = hash_key(other, level);
         let hash_index = self.hash_index;
         let map_index = map_index(hash, hash_index);
         Self {
@@ -32,10 +32,9 @@ impl HashKey {
         }
     }
 
-    pub fn new(value: i32) -> Self {
-        debug_assert!(value >= 0);
+    pub fn new(value: u32) -> Self {
         let level = 1;
-        let hash = hash_key(value as u32, level);
+        let hash = hash_key(value, level);
         let hash_index = 0;
         let map_index = map_index(hash, hash_index);
         Self {
@@ -53,14 +52,14 @@ impl HashKey {
             self
         } else {
             self.level += 1;
-            self.hash = hash_key(self.value as u32, self.level);
+            self.hash = hash_key(self.value, self.level);
             self.hash_index = 0;
             self.map_index = map_index(self.hash, self.hash_index);
             self
         }
     }
 
-    pub fn i32(&self) -> i32 {
+    pub fn value(&self) -> u32 {
         self.value
     }
     pub fn map_index(&self) -> u8 {

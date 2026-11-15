@@ -17,8 +17,8 @@ fn insert_then_query() {
 #[test]
 fn multiple_inserts_accumulate() {
     let trie = SkyTrie::new()
-        .insert(20, TrieValue::U32(21))
-        .insert(30, TrieValue::U32(31));
+        .insert(20, 21)
+        .insert(30, 31);
     let mut values = trie.query_all();
     values.sort_by(|(a, _), (b, _)| a.cmp(b));
     assert_eq!(

@@ -17,7 +17,7 @@ impl Pod {
         &self.schema
     }
 
-    pub fn ev_iter(&self, a: Attr) -> impl Iterator<Item = (i32, Val)> {
+    pub fn ev_iter(&self, a: Attr) -> impl Iterator<Item = (u32, Val)> {
         db_trie::ev_iter(&self.trie, a, &self.schema, &self.order)
     }
 

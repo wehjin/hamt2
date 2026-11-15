@@ -29,8 +29,8 @@ impl From<Val> for Ent {
     }
 }
 
-impl From<i32> for Ent {
-    fn from(i: i32) -> Self {
+impl From<u32> for Ent {
+    fn from(i: u32) -> Self {
         Self::Id(Ein(i))
     }
 }

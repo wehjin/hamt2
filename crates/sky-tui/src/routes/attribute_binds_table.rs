@@ -23,7 +23,7 @@ pub fn AttributeBindsTable(mut hooks: Hooks) -> impl Into<AnyElement<'static>> {
                 let mut new_infos = vec![];
                 for bind in binds {
                     let info = BindInfo {
-                        ein_string: format!("◆ {}", bind.ein().to_i32()),
+                        ein_string: format!("◆ {}", bind.ein().to_id()),
                         val_string: print_val(&fx_attribute, &bind.1),
                     };
                     new_infos.push(info);
@@ -69,7 +69,7 @@ fn print_val(attribute: &Attribute, val: &Val) -> String {
             Val::U64(val) => format!("#{}", val),
             Val::String(val) => format!("\"{}\"", val),
             Val::Bytes(val) => format!("{:?}", val),
-            Val::Ein(val) => format!("#{}", val.to_i32()),
+            Val::Ein(val) => format!("#{}", val.to_id()),
         }
     }
 }

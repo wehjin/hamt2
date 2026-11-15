@@ -1,4 +1,3 @@
-use crate::_internal::ID_MASK;
 use crate::_internal::KEY_VAL_TABLE;
 use crate::_internal::Vid;
 use crate::{Ein, Val};
@@ -35,7 +34,7 @@ fn bytes_from_val(val: &Val) -> Vec<u8> {
         }
         Val::Ein(e) => {
             let mut b = vec![VAL_TYPE_EIN];
-            b.extend_from_slice(&(e.to_i32() as u32).to_be_bytes());
+            b.extend_from_slice(&e.to_id().to_be_bytes());
             b
         }
     }
@@ -54,7 +53,7 @@ fn val_from_bytes(bytes: &[u8]) -> Val {
         }
         VAL_TYPE_BYTES => Val::Bytes(bytes[1..].to_vec()),
         VAL_TYPE_EIN => Val::Ein(Ein(
-            u32::from_be_bytes(bytes[1..5].try_into().expect("parse ein from bytes")) as i32,
+            u32::from_be_bytes(bytes[1..5].try_into().expect("parse ein from bytes")),
         )),
         _ => unreachable!(),
     }
@@ -67,7 +66,7 @@ const SEARCH_SIZE: usize = 4000;
 pub fn insert(trie: &TrieValue, val: Val) -> Result<(TrieValue, Vid), TransactError> {
     let val_table = trie.query_deep([KEY_VAL_TABLE]);
     let bytes = bytes_from_val(&val);
-    let mut vid = Vid::for_search(universal_hash::hash(&bytes, 0) & ID_MASK);
+    let mut vid = Vid::for_search(universal_hash::hash(&bytes, 0));
     for _ in 0..SEARCH_SIZE {
         if !val_table.contains(vid.to_id()) {
             let new_val_table = val_table.insert(vid.to_id(), TrieValue::Bytes(bytes));

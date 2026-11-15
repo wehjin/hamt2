@@ -18,10 +18,10 @@ impl EntEid {
         let mut map = HashMap::new();
         for datom in datoms.as_ref() {
             if let Ent::Temp(name) = &datom.ent {
-                map.entry(name.clone()).or_insert_with(|| Ein::user(&rand_nonce()));
+                map.entry(name.clone()).or_insert_with(|| Ein::random(&rand_nonce()));
             }
             if let Dat::Ent(Ent::Temp(name)) = &datom.dat {
-                map.entry(name.clone()).or_insert_with(|| Ein::user(&rand_nonce()));
+                map.entry(name.clone()).or_insert_with(|| Ein::random(&rand_nonce()));
             }
         }
         Self(map)

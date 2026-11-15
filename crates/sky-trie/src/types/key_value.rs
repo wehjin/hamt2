@@ -3,14 +3,14 @@ use std::sync::Arc;
 
 #[derive(Debug, Clone, Eq, PartialEq, Hash)]
 pub enum KeyValue {
-    Int { key: i32, value: u32 },
-    Subtrie { key: i32, value: MapBase },
-    Bytes { key: i32, value: Arc<[u8]> },
-    Nil { key: i32 },
+    Int { key: u32, value: u32 },
+    Subtrie { key: u32, value: MapBase },
+    Bytes { key: u32, value: Arc<[u8]> },
+    Nil { key: u32 },
 }
 
 impl KeyValue {
-    pub fn to_i32_key(&self) -> i32 {
+    pub fn to_key(&self) -> u32 {
         match self {
             KeyValue::Int { key, .. } => *key,
             KeyValue::Subtrie { key, .. } => *key,
@@ -19,9 +19,9 @@ impl KeyValue {
         }
     }
     pub fn from_hash_key_trie_value(key: HashKey, value: TrieValue) -> KeyValue {
-        Self::from_trie_key_trie_value(key.i32(), value)
+        Self::from_trie_key_trie_value(key.value(), value)
     }
-    pub fn from_trie_key_trie_value(key: i32, value: TrieValue) -> KeyValue {
+    pub fn from_trie_key_trie_value(key: u32, value: TrieValue) -> KeyValue {
         match value {
             TrieValue::U32(n) => Self::Int { key, value: n },
             TrieValue::Trie(sky_trie) => Self::Subtrie {
@@ -35,8 +35,8 @@ impl KeyValue {
             TrieValue::Nil => Self::Nil { key },
         }
     }
-    pub fn to_trie_key_trie_value(&self) -> (i32, TrieValue) {
-        let key = self.to_i32_key();
+    pub fn to_trie_key_trie_value(&self) -> (u32, TrieValue) {
+        let key = self.to_key();
         match self {
             KeyValue::Int { value, .. } => {
                 let value = TrieValue::U32(*value);
@@ -55,7 +55,7 @@ impl KeyValue {
         }
     }
     pub fn replace_value(self, value: TrieValue) -> Self {
-        let key = self.to_i32_key();
+        let key = self.to_key();
         Self::from_trie_key_trie_value(key, value)
     }
 }

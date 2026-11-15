@@ -8,7 +8,7 @@ pub fn query_value(map_base: MapBase, key: HashKey) -> Option<TrieValue> {
     }
 }
 
-pub fn query_keys_values(map_base: MapBase) -> Vec<(i32, TrieValue)> {
+pub fn query_keys_values(map_base: MapBase) -> Vec<(u32, TrieValue)> {
     let MapBase { map, base } = map_base;
     let mut out = Vec::new();
     let slot_count = map.slot_count();
