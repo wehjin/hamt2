@@ -34,10 +34,10 @@ Datomic layer), `sky-tui` (a terminal UI), and `universal-hash` (the hashing pri
 Read top-down; each layer builds on the one below.
 
 1. `crates/universal-hash` — the single hashing primitive, `universal_hash::hash(bytes, level)`.
-2. `crates/sky-val` — the HAMT. Immutable and persistent. `SkyMap` is the store; `TrieValue` (scalar, nested
+2. `crates/sky-val` — the HAMT. Immutable and persistent. `SkyMap` is the store; `SkyValue` (scalar, nested
    trie, bytes, or nil) is the public value type.
 3. `crates/sky-db` — the Datomic layer; re-exports `sky_trie` as `trie`.
-    - `objects/` — `Pod`, an immutable index snapshot holding the schema, a `TrieValue`, and the tx order; plus
+    - `objects/` — `Pod`, an immutable index snapshot holding the schema, a `SkyValue`, and the tx order; plus
       the value wrappers `Entity`, `Attribute`, and `Bind`.
     - Transactions and queries come through the `Transact` (on `Peer`), `DbQuery`, and `Find` traits; `find/` is
       a datalog-style engine running over a `Pod`.
@@ -51,12 +51,12 @@ Read top-down; each layer builds on the one below.
 
 ## Key gotchas
 
-- **Trie keys are non-negative `i32`s** (a 31-bit space). `sky-db` derives entity and value ids by hashing and
-  masking to 31 bits (`ID_MASK`, in `_internal/types/key.rs`).
+- **Trie keys are `SkyValue`s** — a u32, bytes, or a string all work. Entity and value ids are `u32`s derived
+  directly from `universal_hash::hash`.
 - **`MapBase::empty()` is the empty base** and shares a single static `Arc`.
 - **Schema attrs are declared up front** in a `DbSpec`. Build an `Attr` with `Attr::from("...")`. Entity ids
   0–2 are reserved.
-- **`Peer` mutates; `Pod` snapshots.** Each transaction produces a new `TrieValue`; `Pod` is a stable read-only
+- **`Peer` mutates; `Pod` snapshots.** Each transaction produces a new `SkyValue`; `Pod` is a stable read-only
   view from a peer snapshot or replay. There is no `close`/`load` and no storage handle.
 - **`Ent` is `Id(Ein)` or `Temp(String)`.** Temps get an `Ein` per transaction; the same temp name targets the
   same entity within one tx but a different one across txs.
