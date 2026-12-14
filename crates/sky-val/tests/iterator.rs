@@ -1,4 +1,4 @@
-use sky_val::{SkyMap, SkyValue};
+use sky_val::{SkyMap, SkyValue, int};
 
 #[test]
 fn into_iter_yields_u32s() {
@@ -6,6 +6,7 @@ fn into_iter_yields_u32s() {
         .insert(1, 1)
         .insert(2, 2)
         .insert(5, true)
+        .insert(6, int(42))
         .insert_deep([3, 4], 34);
 
     let mut u32s = trie.into_iter().u32s().collect::<Vec<_>>();
@@ -19,6 +20,7 @@ fn into_iter_yields_tries() {
         .insert(1, 1)
         .insert(2, 2)
         .insert(6, false)
+        .insert(7, int(-1))
         .insert_deep([3, 4], 34);
 
     let tries = trie.into_iter().tries().collect::<Vec<_>>();

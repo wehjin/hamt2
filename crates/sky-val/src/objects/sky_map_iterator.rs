@@ -16,6 +16,7 @@ impl SkyMapIterator {
             SkyValue::U32(v) => Some((k, v)),
             SkyValue::Map(_) => None,
             SkyValue::Bytes(_) => None,
+            SkyValue::Int(_) => None,
             SkyValue::Bool(_) => None,
             SkyValue::Nil => None,
         })
@@ -25,6 +26,7 @@ impl SkyMapIterator {
             SkyValue::U32(_) => None,
             SkyValue::Map(v) => Some((k, v)),
             SkyValue::Bytes(_) => None,
+            SkyValue::Int(_) => None,
             SkyValue::Bool(_) => None,
             SkyValue::Nil => None,
         })
