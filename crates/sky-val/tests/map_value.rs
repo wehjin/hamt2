@@ -1,95 +1,49 @@
-use sky_val::{SkyValue, bool, empty_map, int};
+mod common;
+
+use common::sample_values;
+use sky_val::{SkyValue, empty_map};
 
 #[test]
-fn bool_values_round_trip() {
-    let value = empty_map().insert(7, true).insert(8, false);
-    assert_eq!(value.query(7), bool(true));
-    assert_eq!(value.query(8), bool(false));
+fn all_value_variants_round_trip() {
+    let samples = sample_values();
+    let mut value = empty_map();
+    for (i, sample) in samples.iter().enumerate() {
+        value = value.insert(i as u32, sample.clone());
+    }
+    for (i, sample) in samples.iter().enumerate() {
+        assert_eq!(value.query(i as u32), *sample);
+        assert!(value.contains(i as u32));
+    }
 }
 
 #[test]
-fn bool_keys_round_trip() {
-    let value = empty_map().insert(true, 10u32).insert(false, 11u32);
-    assert_eq!(value.query(true), SkyValue::U32(10));
-    assert_eq!(value.query(false), SkyValue::U32(11));
-    assert!(value.contains(true));
-    assert!(value.contains(false));
-    assert!(!value.contains(9u32));
+fn all_key_variants_round_trip_and_stay_distinct() {
+    let samples = sample_values();
+    let mut value = empty_map();
+    for (i, sample) in samples.iter().enumerate() {
+        value = value.insert(sample.clone(), i as u32);
+    }
+    // Distinctness: every sample key survived as its own entry.
+    assert_eq!(value.query_all().len(), samples.len());
+    for (i, sample) in samples.iter().enumerate() {
+        assert_eq!(value.query(sample.clone()), SkyValue::U32(i as u32));
+        assert!(value.contains(sample.clone()));
+    }
+    assert!(!value.contains(SkyValue::U32(u32::MAX)));
 }
 
 #[test]
-fn bool_keys_are_distinct_from_u32_keys() {
-    let value = empty_map()
-        .insert(true, 10u32)
-        .insert(false, 11u32)
-        .insert(1u32, 12u32)
-        .insert(0u32, 13u32);
-    assert_eq!(value.query(true), SkyValue::U32(10));
-    assert_eq!(value.query(false), SkyValue::U32(11));
-    assert_eq!(value.query(1u32), SkyValue::U32(12));
-    assert_eq!(value.query(0u32), SkyValue::U32(13));
-}
-
-#[test]
-fn bool_key_overwrite_preserves_original() {
-    let base = empty_map().insert(true, 10u32);
-    let out = base.insert(true, 99u32);
-    assert_eq!(base.query(true), SkyValue::U32(10)); // original unchanged
-    assert_eq!(out.query(true), SkyValue::U32(99));
-    assert_eq!(out.query(false), SkyValue::Nil);
-}
-
-#[test]
-fn int_values_round_trip() {
-    let value = empty_map()
-        .insert(7, int(42))
-        .insert(8, int(0))
-        .insert(9, int(-1))
-        .insert(10, int(i64::MIN))
-        .insert(11, int(i64::MAX));
-    assert_eq!(value.query(7), int(42));
-    assert_eq!(value.query(8), int(0));
-    assert_eq!(value.query(9), int(-1));
-    assert_eq!(value.query(10), int(i64::MIN));
-    assert_eq!(value.query(11), int(i64::MAX));
-}
-
-#[test]
-fn int_keys_round_trip() {
-    let value = empty_map()
-        .insert(int(42), 10u32)
-        .insert(int(-1), 11u32)
-        .insert(int(0), 12u32);
-    assert_eq!(value.query(int(42)), SkyValue::U32(10));
-    assert_eq!(value.query(int(-1)), SkyValue::U32(11));
-    assert_eq!(value.query(int(0)), SkyValue::U32(12));
-    assert!(value.contains(int(42)));
-    assert!(value.contains(int(-1)));
-    assert!(!value.contains(int(43)));
-}
-
-#[test]
-fn int_keys_are_distinct_from_u32_keys() {
-    let value = empty_map()
-        .insert(int(0), 10u32)
-        .insert(int(1), 11u32)
-        .insert(int(42), 12u32)
-        .insert(0u32, 13u32)
-        .insert(1u32, 14u32)
-        .insert(42u32, 15u32);
-    assert_eq!(value.query(int(0)), SkyValue::U32(10));
-    assert_eq!(value.query(int(1)), SkyValue::U32(11));
-    assert_eq!(value.query(int(42)), SkyValue::U32(12));
-    assert_eq!(value.query(0u32), SkyValue::U32(13));
-    assert_eq!(value.query(1u32), SkyValue::U32(14));
-    assert_eq!(value.query(42u32), SkyValue::U32(15));
-}
-
-#[test]
-fn int_key_overwrite_preserves_original() {
-    let base = empty_map().insert(int(42), 10u32);
-    let out = base.insert(int(42), 99u32);
-    assert_eq!(base.query(int(42)), SkyValue::U32(10)); // original unchanged
-    assert_eq!(out.query(int(42)), SkyValue::U32(99));
-    assert_eq!(out.query(int(43)), SkyValue::Nil);
+fn overwrite_preserves_original_for_all_key_variants() {
+    let samples = sample_values();
+    for (i, key) in samples.iter().enumerate() {
+        let sibling = samples[(i + 1) % samples.len()].clone();
+        let base = empty_map()
+            .insert(key.clone(), 10u32)
+            .insert(sibling.clone(), 20u32);
+        let out = base.insert(key.clone(), 99u32);
+        assert_eq!(base.query(key.clone()), SkyValue::U32(10)); // original unchanged
+        assert_eq!(base.query(sibling.clone()), SkyValue::U32(20));
+        assert_eq!(out.query(key.clone()), SkyValue::U32(99));
+        assert_eq!(out.query(sibling.clone()), SkyValue::U32(20));
+    }
 }

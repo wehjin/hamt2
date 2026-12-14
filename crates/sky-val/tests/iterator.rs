@@ -1,31 +1,48 @@
-use sky_val::{SkyMap, SkyValue, int};
+mod common;
+
+use common::sample_values;
+use sky_val::{SkyMap, SkyValue};
 
 #[test]
 fn into_iter_yields_u32s() {
-    let trie = SkyMap::new()
-        .insert(1, 1)
-        .insert(2, 2)
-        .insert(5, true)
-        .insert(6, int(42))
-        .insert_deep([3, 4], 34);
+    let samples = sample_values();
+    let mut trie = SkyMap::new();
+    for (i, sample) in samples.iter().enumerate() {
+        trie = trie.insert(i as u32, sample.clone());
+    }
+    trie = trie.insert_deep([100, 4], 34);
 
     let mut u32s = trie.into_iter().u32s().collect::<Vec<_>>();
     u32s.sort_by_key(|(key, _)| key.clone());
-    assert_eq!(vec![(SkyValue::U32(1), 1), (SkyValue::U32(2), 2)], u32s);
+    let expected: Vec<(SkyValue, u32)> = samples
+        .iter()
+        .enumerate()
+        .filter_map(|(i, sample)| sample.as_u32().map(|v| (SkyValue::U32(i as u32), v)))
+        .collect();
+    assert_eq!(expected, u32s);
 }
 
 #[test]
 fn into_iter_yields_tries() {
-    let trie = SkyMap::new()
-        .insert(1, 1)
-        .insert(2, 2)
-        .insert(6, false)
-        .insert(7, int(-1))
-        .insert_deep([3, 4], 34);
+    let samples = sample_values();
+    let mut trie = SkyMap::new();
+    for (i, sample) in samples.iter().enumerate() {
+        trie = trie.insert(i as u32, sample.clone());
+    }
+    trie = trie.insert_deep([100, 4], 34);
 
-    let tries = trie.into_iter().tries().collect::<Vec<_>>();
-    assert_eq!(1, tries.len());
-    assert_eq!(SkyValue::U32(3), tries[0].0);
+    let tries = trie.clone().into_iter().tries().collect::<Vec<_>>();
+    let map_samples = samples
+        .iter()
+        .filter(|sample| matches!(sample, SkyValue::Map(_)))
+        .count();
+    assert_eq!(map_samples + 1, tries.len());
+
+    let sub = match trie.get(100) {
+        Some(SkyValue::Map(t)) => t,
+        _ => panic!("expected a subtrie at key 100"),
+    };
+    assert_eq!(sub.get(4), Some(&SkyValue::U32(34)));
 }
 
 #[test]

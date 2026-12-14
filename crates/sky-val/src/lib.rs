@@ -19,7 +19,7 @@ pub fn bool(value: bool) -> SkyValue {
     SkyValue::Bool(value)
 }
 
-/// An `Int` variant holding `value`.
+/// An `Integer` variant holding `value`.
 pub fn int(value: i64) -> SkyValue {
     SkyValue::Integer(value)
 }

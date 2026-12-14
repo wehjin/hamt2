@@ -1,4 +1,8 @@
-use sky_val::{SkyValue, empty_map};
+mod common;
+
+use common::sample_leaf_values;
+use sky_val::{SkyValue, bool, empty_map, int};
+use std::panic;
 
 #[test]
 fn query_passes_through_trie() {
@@ -17,19 +21,20 @@ fn query_deep_passes_through_trie() {
 
 #[test]
 fn query_on_leaf_returns_nil() {
-    assert_eq!(SkyValue::U32(42).query(0), SkyValue::Nil);
-    assert_eq!(SkyValue::from_bytes(vec![1, 2]).query(0), SkyValue::Nil);
-    assert_eq!(SkyValue::Nil.query(0), SkyValue::Nil);
+    let mut leaves = sample_leaf_values();
+    leaves.push(SkyValue::Nil);
+    for leaf in leaves {
+        assert_eq!(leaf.query(0), SkyValue::Nil);
+    }
 }
 
 #[test]
 fn query_deep_on_leaf_returns_nil() {
-    assert_eq!(SkyValue::U32(42).query_deep([1, 2]), SkyValue::Nil);
-    assert_eq!(
-        SkyValue::from_bytes(vec![1, 2]).query_deep([1, 2]),
-        SkyValue::Nil
-    );
-    assert_eq!(SkyValue::Nil.query_deep([1, 2, 3]), SkyValue::Nil);
+    let mut leaves = sample_leaf_values();
+    leaves.push(SkyValue::Nil);
+    for leaf in leaves {
+        assert_eq!(leaf.query_deep([1, 2]), SkyValue::Nil);
+    }
 }
 
 #[test]
@@ -62,15 +67,11 @@ fn query_all_on_nil_is_empty() {
 }
 
 #[test]
-#[should_panic(expected = "leaf")]
-fn query_all_on_u32_panics() {
-    let _ = SkyValue::U32(42).query_all();
-}
-
-#[test]
-#[should_panic(expected = "leaf")]
-fn query_all_on_bytes_panics() {
-    let _ = SkyValue::from_bytes(vec![1, 2]).query_all();
+fn query_all_on_leaf_panics() {
+    for leaf in sample_leaf_values() {
+        let message = panic_message(move || leaf.query_all());
+        assert!(message.contains("leaf"), "panic message was: {message}");
+    }
 }
 
 #[test]
@@ -83,9 +84,11 @@ fn contains_passes_through_trie() {
 
 #[test]
 fn contains_on_leaf_is_false() {
-    assert!(!SkyValue::U32(42).contains(0));
-    assert!(!SkyValue::from_bytes(vec![1, 2]).contains(0));
-    assert!(!SkyValue::Nil.contains(0));
+    let mut leaves = sample_leaf_values();
+    leaves.push(SkyValue::Nil);
+    for leaf in leaves {
+        assert!(!leaf.contains(0));
+    }
 }
 
 #[test]
@@ -127,33 +130,31 @@ fn insert_deep_on_trie_passes_through_and_preserves_original() {
 
 #[test]
 fn insert_accepts_into_types() {
-    let value = SkyValue::Nil.insert(7, 42u32).insert(8, "hello");
+    let value = SkyValue::Nil
+        .insert(7, 42u32)
+        .insert(8, "hello")
+        .insert(b"raw".as_slice(), true)
+        .insert(int(9), false);
     assert_eq!(value.query(7), SkyValue::U32(42));
     assert_eq!(value.query(8), SkyValue::from_bytes(b"hello"));
+    assert_eq!(value.query(b"raw".as_slice()), bool(true));
+    assert_eq!(value.query(int(9)), bool(false));
 }
 
 #[test]
-#[should_panic(expected = "leaf")]
-fn insert_on_u32_panics() {
-    let _ = SkyValue::U32(42).insert(1, 1u32);
+fn insert_on_leaf_panics() {
+    for leaf in sample_leaf_values() {
+        let message = panic_message(move || leaf.insert(1, 1u32));
+        assert!(message.contains("leaf"), "panic message was: {message}");
+    }
 }
 
 #[test]
-#[should_panic(expected = "leaf")]
-fn insert_on_bytes_panics() {
-    let _ = SkyValue::from_bytes(vec![1, 2]).insert(1, 1u32);
-}
-
-#[test]
-#[should_panic(expected = "leaf")]
-fn insert_deep_on_u32_panics() {
-    let _ = SkyValue::U32(42).insert_deep([1, 2], 1u32);
-}
-
-#[test]
-#[should_panic(expected = "leaf")]
-fn insert_deep_on_bytes_panics() {
-    let _ = SkyValue::from_bytes(vec![1, 2]).insert_deep([1], 1u32);
+fn insert_deep_on_leaf_panics() {
+    for leaf in sample_leaf_values() {
+        let message = panic_message(move || leaf.insert_deep([1, 2], 1u32));
+        assert!(message.contains("leaf"), "panic message was: {message}");
+    }
 }
 
 #[test]
@@ -177,25 +178,19 @@ fn empty_map_is_empty() {
     assert!(!value.contains(1));
 }
 
-#[test]
-fn byte_key_round_trips() {
-    let value = empty_map()
-        .insert("name", 42u32)
-        .insert(b"raw".as_slice(), 7u32);
-    assert_eq!(value.query("name"), SkyValue::U32(42));
-    assert_eq!(value.query(b"raw".as_slice()), SkyValue::U32(7));
-}
-
-#[test]
-fn nil_key_round_trips() {
-    let value = empty_map().insert(SkyValue::Nil, 9u32);
-    assert_eq!(value.query(SkyValue::Nil), SkyValue::U32(9));
-    assert!(value.contains(SkyValue::Nil));
-}
-
-#[test]
-fn trie_key_round_trips() {
-    let key = empty_map().insert(1, 1u32);
-    let value = empty_map().insert(key.clone(), 99u32);
-    assert_eq!(value.query(key), SkyValue::U32(99));
+/// Runs `operation`, returning its panic message. Panics if `operation`
+/// completes without panicking.
+fn panic_message<R>(operation: impl FnOnce() -> R + panic::UnwindSafe) -> String {
+    match panic::catch_unwind(operation) {
+        Err(payload) => {
+            if let Some(message) = payload.downcast_ref::<&str>() {
+                (*message).to_string()
+            } else if let Some(message) = payload.downcast_ref::<String>() {
+                message.clone()
+            } else {
+                panic!("panic payload was not a string");
+            }
+        }
+        Ok(_) => panic!("expected the operation to panic"),
+    }
 }

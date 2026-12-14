@@ -1,3 +1,6 @@
+mod common;
+
+use common::sample_values;
 use sky_val::{SkyMap, SkyValue};
 use std::cmp::Ordering;
 use std::hash::{DefaultHasher, Hash, Hasher};
@@ -163,4 +166,25 @@ fn remove_is_order_independent() {
     assert_eq!(forward, reverse);
     assert_eq!(hash_of(&forward), hash_of(&reverse));
     assert_eq!(forward.cmp(&reverse), Ordering::Equal);
+}
+
+#[test]
+fn remove_round_trips_for_all_key_variants() {
+    let samples = sample_values();
+    let mut full = SkyMap::new();
+    for (i, key) in samples.iter().enumerate() {
+        full = full.insert(key.clone(), i as u32);
+    }
+
+    for (i, key) in samples.iter().enumerate() {
+        let (next, removed) = full.remove(key.clone());
+        assert_eq!(removed, Some(SkyValue::U32(i as u32)));
+        assert_eq!(next.get(key.clone()), None);
+        assert_eq!(full.get(key.clone()), Some(&SkyValue::U32(i as u32))); // original unchanged
+        let sibling_index = (i + 1) % samples.len();
+        assert_eq!(
+            next.get(samples[sibling_index].clone()),
+            Some(&SkyValue::U32(sibling_index as u32))
+        );
+    }
 }

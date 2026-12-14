@@ -42,7 +42,7 @@ impl SkyValue {
         }
     }
 
-    /// The `i64` if this value is `Int`, otherwise `None`.
+    /// The `i64` if this value is `Integer`, otherwise `None`.
     pub fn as_int(&self) -> Option<i64> {
         match self {
             SkyValue::Integer(v) => Some(*v),
