@@ -11,3 +11,12 @@ fn insert_does_not_affect_original() {
     assert_eq!(trie.get(7), None);
     assert_eq!(next.get(7), Some(&SkyValue::U32(7)));
 }
+
+#[test]
+fn bool_key_remove_round_trips() {
+    let trie = SkyMap::new().insert(true, 10u32);
+    let (next, removed) = trie.remove(true);
+    assert_eq!(removed, Some(SkyValue::U32(10)));
+    assert_eq!(next.get(true), None);
+    assert_eq!(trie.get(true), Some(&SkyValue::U32(10))); // original unchanged
+}

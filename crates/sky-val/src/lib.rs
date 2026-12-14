@@ -13,3 +13,8 @@ mod tests;
 pub fn empty_map() -> SkyValue {
     SkyValue::Map(SkyMap::new())
 }
+
+/// A `Bool` variant holding `value`.
+pub fn bool(value: bool) -> SkyValue {
+    SkyValue::Bool(value)
+}

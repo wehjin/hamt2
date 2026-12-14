@@ -5,6 +5,7 @@ fn into_iter_yields_u32s() {
     let trie = SkyMap::new()
         .insert(1, 1)
         .insert(2, 2)
+        .insert(5, true)
         .insert_deep([3, 4], 34);
 
     let mut u32s = trie.into_iter().u32s().collect::<Vec<_>>();
@@ -17,6 +18,7 @@ fn into_iter_yields_tries() {
     let trie = SkyMap::new()
         .insert(1, 1)
         .insert(2, 2)
+        .insert(6, false)
         .insert_deep([3, 4], 34);
 
     let tries = trie.into_iter().tries().collect::<Vec<_>>();

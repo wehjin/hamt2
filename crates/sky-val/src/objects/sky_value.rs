@@ -1,11 +1,12 @@
 use crate::{SkyBytes, SkyMap};
 
-/// A trie key or stored value: a u32, a nested trie, raw bytes, or nil.
+/// A trie key or stored value: a u32, a nested trie, raw bytes, a bool, or nil.
 #[derive(Debug, Clone, Eq, PartialEq, Ord, PartialOrd, Hash)]
 pub enum SkyValue {
     U32(u32),
     Map(SkyMap),
     Bytes(SkyBytes),
+    Bool(bool),
     Nil,
 }
 
@@ -27,6 +28,14 @@ impl SkyValue {
     pub fn as_bytes(&self) -> Option<&[u8]> {
         match self {
             SkyValue::Bytes(b) => Some(b.as_slice()),
+            _ => None,
+        }
+    }
+
+    /// The `bool` if this value is `Bool`, otherwise `None`.
+    pub fn as_bool(&self) -> Option<bool> {
+        match self {
+            SkyValue::Bool(b) => Some(*b),
             _ => None,
         }
     }
@@ -106,6 +115,12 @@ impl From<SkyMap> for SkyValue {
 impl From<u32> for SkyValue {
     fn from(v: u32) -> Self {
         Self::U32(v)
+    }
+}
+
+impl From<bool> for SkyValue {
+    fn from(v: bool) -> Self {
+        Self::Bool(v)
     }
 }
 
