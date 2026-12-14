@@ -21,5 +21,5 @@ pub fn bool(value: bool) -> SkyValue {
 
 /// An `Int` variant holding `value`.
 pub fn int(value: i64) -> SkyValue {
-    SkyValue::Int(value)
+    SkyValue::Integer(value)
 }

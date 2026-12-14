@@ -7,7 +7,7 @@ pub enum SkyValue {
     U32(u32),
     Map(SkyMap),
     Bytes(SkyBytes),
-    Int(i64),
+    Integer(i64),
     Bool(bool),
     Nil,
 }
@@ -45,7 +45,7 @@ impl SkyValue {
     /// The `i64` if this value is `Int`, otherwise `None`.
     pub fn as_int(&self) -> Option<i64> {
         match self {
-            SkyValue::Int(v) => Some(*v),
+            SkyValue::Integer(v) => Some(*v),
             _ => None,
         }
     }

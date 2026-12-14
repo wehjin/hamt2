@@ -2,11 +2,11 @@ use sky_val::{SkyValue, bool, int};
 
 #[test]
 fn int_constructs_the_variant() {
-    assert_eq!(int(42), SkyValue::Int(42));
-    assert_eq!(int(0), SkyValue::Int(0));
-    assert_eq!(int(-1), SkyValue::Int(-1));
-    assert_eq!(int(i64::MIN), SkyValue::Int(i64::MIN));
-    assert_eq!(int(i64::MAX), SkyValue::Int(i64::MAX));
+    assert_eq!(int(42), SkyValue::Integer(42));
+    assert_eq!(int(0), SkyValue::Integer(0));
+    assert_eq!(int(-1), SkyValue::Integer(-1));
+    assert_eq!(int(i64::MIN), SkyValue::Integer(i64::MIN));
+    assert_eq!(int(i64::MAX), SkyValue::Integer(i64::MAX));
 }
 
 #[test]
