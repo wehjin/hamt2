@@ -255,12 +255,11 @@ pub fn all_facts(trie: &SkyValue, schema: &Schema, order: &HashMap<Ein, u32>) ->
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::trie::SkyValue;
     use crate::val;
 
     #[test]
     fn history_is_retained() {
-        let mut trie = SkyValue::map();
+        let mut trie = empty_map();
         let tx1 = Ein::random(&[1u8; 16]);
         let tx2 = Ein::random(&[2u8; 16]);
         let mut order = HashMap::new();

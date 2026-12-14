@@ -1,5 +1,5 @@
 use crate::_internal::db_trie;
-use crate::trie::SkyValue;
+use crate::trie::{SkyValue, empty_map};
 use crate::{Dat, Ein, Hash, Schema, TransactError, Tx, linearize};
 use std::collections::HashMap;
 
@@ -44,7 +44,7 @@ pub fn replay(txs: Vec<Tx>) -> anyhow::Result<Index> {
     let map: HashMap<Hash, Tx> = txs.into_iter().map(|tx| (tx.hash(), tx)).collect();
     let order = linearize(&map);
     let mut schema = Schema::starter();
-    let mut trie = SkyValue::map();
+    let mut trie = empty_map();
     let mut order_map = HashMap::new();
     for (i, hash) in order.iter().enumerate() {
         let tx = &map[hash];

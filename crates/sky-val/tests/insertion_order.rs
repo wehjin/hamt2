@@ -1,4 +1,4 @@
-use sky_val::{SkyMap, SkyValue};
+use sky_val::{SkyMap, SkyValue, empty_map};
 use std::cmp::Ordering;
 use std::hash::{DefaultHasher, Hash, Hasher};
 
@@ -46,7 +46,7 @@ fn mixed_key_kinds_are_insertion_order_independent() {
     let u32_key = SkyValue::U32(1);
     let bytes_key = SkyValue::from_bytes(b"two");
     let nil_key = SkyValue::Nil;
-    let trie_key = SkyValue::map().insert(9, 9u32);
+    let trie_key = empty_map().insert(9, 9u32);
 
     let forward = SkyMap::new()
         .insert(u32_key.clone(), 1u32)

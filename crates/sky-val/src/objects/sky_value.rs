@@ -10,11 +10,6 @@ pub enum SkyValue {
 }
 
 impl SkyValue {
-    /// A fresh, empty `Map` variant — an empty map wrapped as a `SkyValue`.
-    pub fn map() -> SkyValue {
-        SkyValue::Map(SkyMap::new())
-    }
-
     /// A `Bytes` value holding `value`'s bytes.
     pub fn from_bytes(value: impl AsRef<[u8]>) -> SkyValue {
         SkyValue::Bytes(SkyBytes::from(value.as_ref()))

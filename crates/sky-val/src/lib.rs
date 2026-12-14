@@ -8,3 +8,8 @@ pub(crate) use crate::types::*;
 
 #[cfg(test)]
 mod tests;
+
+/// A fresh, empty `Map` variant.
+pub fn empty_map() -> SkyValue {
+    SkyValue::Map(SkyMap::new())
+}

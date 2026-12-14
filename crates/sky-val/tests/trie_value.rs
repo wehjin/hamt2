@@ -1,17 +1,17 @@
-use sky_val::SkyValue;
+use sky_val::{SkyValue, empty_map};
 
 #[test]
 fn query_passes_through_trie() {
-    let value = SkyValue::map().insert(7, 42u32);
+    let value = empty_map().insert(7, 42u32);
     assert_eq!(value.query(7), SkyValue::U32(42));
     assert_eq!(value.query(8), SkyValue::Nil);
 }
 
 #[test]
 fn query_deep_passes_through_trie() {
-    let value = SkyValue::map().insert_deep([1, 2, 3], 42u32);
+    let value = empty_map().insert_deep([1, 2, 3], 42u32);
     assert_eq!(value.query_deep([1, 2, 3]), SkyValue::U32(42));
-    assert_eq!(value.query_deep([1, 2]), SkyValue::map().insert(3, 42u32));
+    assert_eq!(value.query_deep([1, 2]), empty_map().insert(3, 42u32));
     assert_eq!(value.query_deep([1, 9]), SkyValue::Nil);
 }
 
@@ -34,13 +34,13 @@ fn query_deep_on_leaf_returns_nil() {
 
 #[test]
 fn query_all_passes_through_trie() {
-    let value = SkyValue::map().insert(7, 42u32);
+    let value = empty_map().insert(7, 42u32);
     assert_eq!(value.query_all(), vec![(SkyValue::U32(7), SkyValue::U32(42))]);
 }
 
 #[test]
 fn query_all_returns_all_entries() {
-    let mut got = SkyValue::map().insert(1, 10u32).insert(2, 20u32).query_all();
+    let mut got = empty_map().insert(1, 10u32).insert(2, 20u32).query_all();
     got.sort_by_key(|(k, _)| k.clone());
     assert_eq!(
         got,
@@ -53,7 +53,7 @@ fn query_all_returns_all_entries() {
 
 #[test]
 fn query_all_on_empty_trie_is_empty() {
-    assert_eq!(SkyValue::map().query_all(), Vec::new());
+    assert_eq!(empty_map().query_all(), Vec::new());
 }
 
 #[test]
@@ -75,7 +75,7 @@ fn query_all_on_bytes_panics() {
 
 #[test]
 fn contains_passes_through_trie() {
-    let value = SkyValue::map().insert(7, 42u32).insert(8, SkyValue::Nil);
+    let value = empty_map().insert(7, 42u32).insert(8, SkyValue::Nil);
     assert!(value.contains(7));
     assert!(value.contains(8));
     assert!(!value.contains(9));
@@ -96,7 +96,7 @@ fn insert_on_nil_promotes_to_trie() {
 
 #[test]
 fn insert_on_trie_passes_through_and_preserves_original() {
-    let base = SkyValue::map().insert(1, 10u32);
+    let base = empty_map().insert(1, 10u32);
     let out = base.insert(2, 20u32);
     assert_eq!(base.query(2), SkyValue::Nil);
     assert_eq!(out.query(1), SkyValue::U32(10));
@@ -105,7 +105,7 @@ fn insert_on_trie_passes_through_and_preserves_original() {
 
 #[test]
 fn insert_overwrites_existing_key() {
-    let value = SkyValue::map().insert(1, 10u32);
+    let value = empty_map().insert(1, 10u32);
     let out = value.insert(1, 99u32);
     assert_eq!(out.query(1), SkyValue::U32(99));
 }
@@ -118,7 +118,7 @@ fn insert_deep_on_nil_promotes_to_trie() {
 
 #[test]
 fn insert_deep_on_trie_passes_through_and_preserves_original() {
-    let base = SkyValue::map().insert_deep([1, 2], 10u32);
+    let base = empty_map().insert_deep([1, 2], 10u32);
     let out = base.insert_deep([1, 3], 20u32);
     assert_eq!(base.query_deep([1, 3]), SkyValue::Nil);
     assert_eq!(out.query_deep([1, 2]), SkyValue::U32(10));
@@ -158,7 +158,7 @@ fn insert_deep_on_bytes_panics() {
 
 #[test]
 fn nil_and_absent_keys_return_nil() {
-    let value = SkyValue::map().insert(7, SkyValue::Nil);
+    let value = empty_map().insert(7, SkyValue::Nil);
     assert_eq!(value.query(7), SkyValue::Nil);
     assert_eq!(value.query(8), SkyValue::Nil);
 }
@@ -171,15 +171,15 @@ fn nil_behaves_as_empty_trie() {
 }
 
 #[test]
-fn trie_constructor_is_empty() {
-    let value = SkyValue::map();
+fn empty_map_is_empty() {
+    let value = empty_map();
     assert!(value.query_all().is_empty());
     assert!(!value.contains(1));
 }
 
 #[test]
 fn byte_key_round_trips() {
-    let value = SkyValue::map()
+    let value = empty_map()
         .insert("name", 42u32)
         .insert(b"raw".as_slice(), 7u32);
     assert_eq!(value.query("name"), SkyValue::U32(42));
@@ -188,14 +188,14 @@ fn byte_key_round_trips() {
 
 #[test]
 fn nil_key_round_trips() {
-    let value = SkyValue::map().insert(SkyValue::Nil, 9u32);
+    let value = empty_map().insert(SkyValue::Nil, 9u32);
     assert_eq!(value.query(SkyValue::Nil), SkyValue::U32(9));
     assert!(value.contains(SkyValue::Nil));
 }
 
 #[test]
 fn trie_key_round_trips() {
-    let key = SkyValue::map().insert(1, 1u32);
-    let value = SkyValue::map().insert(key.clone(), 99u32);
+    let key = empty_map().insert(1, 1u32);
+    let value = empty_map().insert(key.clone(), 99u32);
     assert_eq!(value.query(key), SkyValue::U32(99));
 }

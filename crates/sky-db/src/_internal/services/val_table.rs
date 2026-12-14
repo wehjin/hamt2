@@ -97,12 +97,11 @@ pub fn query(trie: &SkyValue, vid: Vid) -> Result<Option<Val>, QueryError> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::trie::SkyValue;
     use crate::{Ein, Val, val};
 
     #[test]
     fn insert_and_query() {
-        let mut trie = SkyValue::map();
+        let mut trie = empty_map();
         let mut vids = Vec::new();
         let mut vals = Vec::new();
         for i in 0..100 {
@@ -120,7 +119,7 @@ mod tests {
 
     #[test]
     fn negative_numbers() {
-        let trie = SkyValue::map();
+        let trie = empty_map();
         let (trie, vid) = insert(&trie, val(-1)).expect("Failed to insert");
         let table_val = query(&trie, vid).expect("Failed to query");
         assert_eq!(Some(val(-1)), table_val);
@@ -128,7 +127,7 @@ mod tests {
 
     #[test]
     fn same_value_inserted_twice() {
-        let trie = SkyValue::map();
+        let trie = empty_map();
         let (trie, vid) = insert(&trie, val(101)).expect("Failed to insert");
         let (trie, vid2) = insert(&trie, val(101)).expect("Failed to insert");
         assert_eq!(vid, vid2);
@@ -138,7 +137,7 @@ mod tests {
 
     #[test]
     fn string_insert_and_query() {
-        let trie = SkyValue::map();
+        let trie = empty_map();
         let (trie, vid) = insert(&trie, Val::String("hello".into())).expect("Failed to insert");
         let val = query(&trie, vid).expect("Failed to query");
         assert_eq!(Some(Val::String("hello".into())), val);
@@ -146,7 +145,7 @@ mod tests {
 
     #[test]
     fn u64_insert_and_query() {
-        let trie = SkyValue::map();
+        let trie = empty_map();
         let (trie, vid) = insert(&trie, Val::U64(u64::MAX)).expect("Failed to insert");
         let val = query(&trie, vid).expect("Failed to query");
         assert_eq!(Some(Val::U64(u64::MAX)), val);
@@ -154,7 +153,7 @@ mod tests {
 
     #[test]
     fn bytes_insert_and_query() {
-        let trie = SkyValue::map();
+        let trie = empty_map();
         let (trie, vid) = insert(&trie, Val::Bytes(vec![1, 2, 3, 4])).expect("Failed to insert");
         let (trie, vid_empty) = insert(&trie, Val::Bytes(vec![])).expect("Failed to insert");
         let val = query(&trie, vid).expect("Failed to query");
@@ -165,7 +164,7 @@ mod tests {
 
     #[test]
     fn distinct_types_get_distinct_vids() {
-        let trie = SkyValue::map();
+        let trie = empty_map();
         let (trie, u32_vid) = insert(&trie, Val::U32(5)).expect("Failed to insert");
         let (trie, u64_vid) = insert(&trie, Val::U64(5)).expect("Failed to insert");
         let (_trie, bytes_vid) = insert(&trie, Val::Bytes(vec![5])).expect("Failed to insert");
@@ -176,7 +175,7 @@ mod tests {
 
     #[test]
     fn ein_insert_and_query() {
-        let trie = SkyValue::map();
+        let trie = empty_map();
         let (trie, vid) = insert(&trie, Val::Ein(Ein(42))).expect("Failed to insert");
         let val = query(&trie, vid).expect("Failed to query");
         assert_eq!(Some(Val::Ein(Ein(42))), val);
@@ -184,7 +183,7 @@ mod tests {
 
     #[test]
     fn ein_distinct_from_u32() {
-        let trie = SkyValue::map();
+        let trie = empty_map();
         let (trie, u32_vid) = insert(&trie, Val::U32(42)).expect("Failed to insert");
         let (_trie, ein_vid) = insert(&trie, Val::Ein(Ein(42))).expect("Failed to insert");
         assert_ne!(u32_vid, ein_vid);
