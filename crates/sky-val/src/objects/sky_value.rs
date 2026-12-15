@@ -1,6 +1,6 @@
 use crate::{SkyBytes, SkyMap};
 
-/// A trie key or stored value: a keyno, a nested trie, raw bytes, a string, a
+/// An in-memory value: a keyno, a nested map, raw bytes, a string, a
 /// keyword, an i64, a bool, or nil.
 #[derive(Debug, Clone, Eq, PartialEq, Ord, PartialOrd, Hash)]
 pub enum SkyValue {
@@ -117,7 +117,11 @@ impl SkyValue {
 
     /// Inserts `value` at the deep path `path` into a new `SkyValue`. `Nil`
     /// promotes to a fresh trie, `Map` passes through, and leaf variants panic.
-    pub fn insert_deep(&self, path: impl IntoIterator<Item = SkyValue>, value: SkyValue) -> SkyValue {
+    pub fn insert_deep(
+        &self,
+        path: impl IntoIterator<Item = SkyValue>,
+        value: SkyValue,
+    ) -> SkyValue {
         match self {
             SkyValue::Map(trie) => SkyValue::Map(trie.insert_deep(path, value)),
             SkyValue::Nil => SkyValue::Map(SkyMap::new().insert_deep(path, value)),
