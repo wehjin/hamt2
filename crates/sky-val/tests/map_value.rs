@@ -1,7 +1,7 @@
 mod common;
 
 use common::sample_values;
-use sky_val::{SkyMap, SkyValue, keyno, map};
+use sky_val::{SkyMap, SkyValue, keyno, map, nil};
 
 #[test]
 fn all_value_variants_round_trip() {
@@ -63,4 +63,67 @@ fn map_is_empty() {
     let value = map(());
     assert!(value.query_all().is_empty());
     assert!(!value.contains(keyno(1)));
+}
+
+#[test]
+fn query_passes_through_map() {
+    let value = map(()).insert(keyno(7), keyno(42));
+    assert_eq!(value.query(keyno(7)), keyno(42));
+    assert_eq!(value.query(keyno(8)), nil());
+}
+
+#[test]
+fn query_deep_passes_through_map() {
+    let value = map(()).insert_deep([1, 2, 3].map(keyno), keyno(42));
+    assert_eq!(value.query_deep([1, 2, 3].map(keyno)), keyno(42));
+    assert_eq!(
+        value.query_deep([1, 2].map(keyno)),
+        map(()).insert(keyno(3), keyno(42))
+    );
+    assert_eq!(value.query_deep([1, 9].map(keyno)), nil());
+}
+
+#[test]
+fn query_all_returns_all_entries() {
+    let mut got = map(())
+        .insert(keyno(1), keyno(10))
+        .insert(keyno(2), keyno(20))
+        .query_all();
+    got.sort_by_key(|(k, _)| k.clone());
+    assert_eq!(got, vec![(keyno(1), keyno(10)), (keyno(2), keyno(20))]);
+}
+
+#[test]
+fn contains_passes_through_map() {
+    let value = map(())
+        .insert(keyno(7), keyno(42))
+        .insert(keyno(8), nil());
+    assert!(value.contains(keyno(7)));
+    assert!(value.contains(keyno(8)));
+    assert!(!value.contains(keyno(9)));
+}
+
+#[test]
+fn insert_on_map_passes_through_and_preserves_original() {
+    let base = map(()).insert(keyno(1), keyno(10));
+    let out = base.insert(keyno(2), keyno(20));
+    assert_eq!(base.query(keyno(2)), nil());
+    assert_eq!(out.query(keyno(1)), keyno(10));
+    assert_eq!(out.query(keyno(2)), keyno(20));
+}
+
+#[test]
+fn insert_deep_on_map_passes_through_and_preserves_original() {
+    let base = map(()).insert_deep([1, 2].map(keyno), keyno(10));
+    let out = base.insert_deep([1, 3].map(keyno), keyno(20));
+    assert_eq!(base.query_deep([1, 3].map(keyno)), nil());
+    assert_eq!(out.query_deep([1, 2].map(keyno)), keyno(10));
+    assert_eq!(out.query_deep([1, 3].map(keyno)), keyno(20));
+}
+
+#[test]
+fn nil_and_absent_keys_return_nil() {
+    let value = map(()).insert(keyno(7), nil());
+    assert_eq!(value.query(keyno(7)), nil());
+    assert_eq!(value.query(keyno(8)), nil());
 }
