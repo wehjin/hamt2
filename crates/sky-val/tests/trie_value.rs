@@ -1,7 +1,7 @@
 mod common;
 
 use common::sample_leaf_values;
-use sky_val::{SkyValue, bool, empty_map, int};
+use sky_val::{SkyValue, bool, empty_map, string};
 use std::panic;
 
 #[test]
@@ -134,11 +134,11 @@ fn insert_accepts_into_types() {
         .insert(7, 42u32)
         .insert(8, "hello")
         .insert(b"raw".as_slice(), true)
-        .insert(int(9), false);
+        .insert(string("owned"), false);
     assert_eq!(value.query(7), SkyValue::U32(42));
-    assert_eq!(value.query(8), SkyValue::from_bytes(b"hello"));
+    assert_eq!(value.query(8), string("hello"));
     assert_eq!(value.query(b"raw".as_slice()), bool(true));
-    assert_eq!(value.query(int(9)), bool(false));
+    assert_eq!(value.query(string("owned")), bool(false));
 }
 
 #[test]

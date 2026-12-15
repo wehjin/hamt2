@@ -1,12 +1,13 @@
 use crate::{SkyBytes, SkyMap};
 
-/// A trie key or stored value: a u32, a nested trie, raw bytes, an i64, a
-/// bool, or nil.
+/// A trie key or stored value: a u32, a nested trie, raw bytes, a string, an
+/// i64, a bool, or nil.
 #[derive(Debug, Clone, Eq, PartialEq, Ord, PartialOrd, Hash)]
 pub enum SkyValue {
     U32(u32),
     Map(SkyMap),
     Bytes(SkyBytes),
+    String(String),
     Integer(i64),
     Bool(bool),
     Nil,
@@ -46,6 +47,14 @@ impl SkyValue {
     pub fn as_int(&self) -> Option<i64> {
         match self {
             SkyValue::Integer(v) => Some(*v),
+            _ => None,
+        }
+    }
+
+    /// The `str` if this value is `String`, otherwise `None`.
+    pub fn as_str(&self) -> Option<&str> {
+        match self {
+            SkyValue::String(s) => Some(s.as_str()),
             _ => None,
         }
     }
@@ -158,16 +167,16 @@ impl From<Vec<u8>> for SkyValue {
 }
 impl From<&str> for SkyValue {
     fn from(value: &str) -> Self {
-        SkyValue::Bytes(value.into())
+        SkyValue::String(value.into())
     }
 }
 impl From<&String> for SkyValue {
     fn from(value: &String) -> Self {
-        SkyValue::Bytes(value.into())
+        SkyValue::String(value.clone())
     }
 }
 impl From<String> for SkyValue {
     fn from(value: String) -> Self {
-        SkyValue::Bytes(value.into())
+        SkyValue::String(value)
     }
 }

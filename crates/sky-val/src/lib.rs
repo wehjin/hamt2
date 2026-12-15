@@ -23,3 +23,8 @@ pub fn bool(value: bool) -> SkyValue {
 pub fn int(value: i64) -> SkyValue {
     SkyValue::Integer(value)
 }
+
+/// A `String` variant holding `value`.
+pub fn string(value: impl Into<String>) -> SkyValue {
+    SkyValue::String(value.into())
+}

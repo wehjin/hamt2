@@ -1,4 +1,4 @@
-use sky_val::{SkyValue, bool, empty_map, int};
+use sky_val::{SkyValue, bool, empty_map, int, string};
 
 /// Representative distinct values covering every `SkyValue` variant, including
 /// cross-variant "similar payload" cases (`U32(0)` vs `int(0)` vs `bool(false)`
@@ -12,6 +12,9 @@ pub fn sample_values() -> Vec<SkyValue> {
         SkyValue::U32(42),
         SkyValue::from_bytes(Vec::new()),
         SkyValue::from_bytes(b"sample".as_slice()),
+        string(""),
+        string("sample"),
+        string("héllo"),
         bool(false),
         bool(true),
         int(0),
@@ -39,6 +42,7 @@ pub fn sample_leaf_values() -> Vec<SkyValue> {
             SkyValue::U32(_) => true,
             SkyValue::Map(_) => false,
             SkyValue::Bytes(_) => true,
+            SkyValue::String(_) => true,
             SkyValue::Integer(_) => true,
             SkyValue::Bool(_) => true,
             SkyValue::Nil => false,
@@ -52,6 +56,7 @@ fn assert_all_variants_covered(samples: &[SkyValue]) {
             SkyValue::U32(_) => {}
             SkyValue::Map(_) => {}
             SkyValue::Bytes(_) => {}
+            SkyValue::String(_) => {}
             SkyValue::Integer(_) => {}
             SkyValue::Bool(_) => {}
             SkyValue::Nil => {}
