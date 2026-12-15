@@ -1,4 +1,4 @@
-use sky_val::{SkyMap, keyno};
+use crate::{SkyMap, keyno};
 
 #[test]
 fn list_keys_works() {

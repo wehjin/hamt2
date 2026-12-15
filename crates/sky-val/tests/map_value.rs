@@ -59,11 +59,6 @@ fn map_constructs_from_unit_and_sky_map() {
 }
 
 #[test]
-fn from_unit_creates_empty_sky_map() {
-    assert_eq!(SkyMap::from(()), SkyMap::new());
-}
-
-#[test]
 fn map_is_empty() {
     let value = map(());
     assert!(value.query_all().is_empty());

@@ -1,7 +1,5 @@
-mod common;
-
-use common::sample_values;
-use sky_val::{SkyMap, SkyValue, keyno};
+use crate::tests::common::sample_values;
+use crate::{SkyMap, SkyValue, keyno};
 
 #[test]
 fn into_iter_yields_keynos() {

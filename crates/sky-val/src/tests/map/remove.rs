@@ -1,16 +1,6 @@
-mod common;
-
-use common::sample_values;
-use sky_val::{SkyMap, keyno, nil};
+use crate::tests::common::{hash_of, sample_values};
+use crate::{SkyMap, keyno, nil};
 use std::cmp::Ordering;
-use std::hash::{DefaultHasher, Hash, Hasher};
-
-/// Structural hash of a value via a fixed-seed `DefaultHasher`.
-fn hash_of<T: Hash>(value: &T) -> u64 {
-    let mut hasher = DefaultHasher::new();
-    value.hash(&mut hasher);
-    hasher.finish()
-}
 
 #[test]
 fn remove_returns_removed_value_and_new_trie() {

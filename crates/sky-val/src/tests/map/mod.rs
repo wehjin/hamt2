@@ -2,7 +2,11 @@ use crate::{SkyMap, SkyValue, keyno};
 
 mod edit;
 mod edit_tests;
+mod insertion_order;
+mod iterator;
+mod list_keys;
 mod mem_insert;
+mod remove;
 
 #[test]
 fn insert_does_not_affect_original() {
@@ -29,12 +33,8 @@ fn insert_deep_returns_new_trie() {
 }
 
 #[test]
-fn remove_returns_new_trie() {
-    let trie = SkyMap::new().insert(keyno(7), keyno(7));
-    let (next, removed) = trie.remove(keyno(7));
-    assert_eq!(trie.get(keyno(7)), Some(&keyno(7)));
-    assert_eq!(removed, Some(keyno(7)));
-    assert_eq!(next.get(keyno(7)), None);
+fn from_unit_creates_empty_sky_map() {
+    assert_eq!(SkyMap::from(()), SkyMap::new());
 }
 
 #[test]
