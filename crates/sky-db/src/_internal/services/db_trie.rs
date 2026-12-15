@@ -79,7 +79,7 @@ pub(crate) fn with_update(
     let tx = tx_ein.to_id();
     let eavt_key = [KEY_EAVT, eid, aid, vid.to_id(), tx];
     let aevt_key = [KEY_AEVT, aid, eid, vid.to_id(), tx];
-    let dir_val = SkyValue::U32(dir_to_u32(dir));
+    let dir_val = keyno(dir_to_u32(dir));
     let trie = trie
         .insert_deep(eavt_key, dir_val.clone())
         .insert_deep(aevt_key, dir_val);
@@ -90,7 +90,7 @@ pub fn list_entities(trie: &SkyValue) -> Vec<Ein> {
     trie.query_deep([KEY_EAVT])
         .query_all()
         .into_iter()
-        .map(|(key, _)| Ein::from(key.as_u32().expect("u32 key")))
+        .map(|(key, _)| Ein::from(key.as_keyno().expect("keyno key")))
         .collect()
 }
 
@@ -98,7 +98,7 @@ pub fn list_entity_attributes(trie: &SkyValue, ein: Ein) -> Vec<Ein> {
     trie.query_deep([KEY_EAVT, ein.to_id()])
         .query_all()
         .into_iter()
-        .map(|(key, _)| Ein::from(key.as_u32().expect("u32 key")))
+        .map(|(key, _)| Ein::from(key.as_keyno().expect("keyno key")))
         .collect()
 }
 
@@ -122,13 +122,13 @@ fn collect_entries_eavt(trie: &SkyValue, ein: Ein, attr_ein: Ein) -> Vec<(Vid, E
     let attr_id = attr_ein.to_id();
     let vt = trie.query_deep([KEY_EAVT, ein_id, attr_id]);
     for (vid, _) in vt.query_all() {
-        let vid_id = vid.as_u32().expect("u32 key");
+        let vid_id = vid.as_keyno().expect("keyno key");
         let vt2 = trie.query_deep([KEY_EAVT, ein_id, attr_id, vid_id]);
         for (tx_ein, dir_val) in vt2.query_all() {
-            if let SkyValue::U32(dir) = dir_val {
+            if let SkyValue::Keyno(dir) = dir_val {
                 entries.push((
                     Vid::from_id(vid_id),
-                    Ein::from(tx_ein.as_u32().expect("u32 key")),
+                    Ein::from(tx_ein.as_keyno().expect("keyno key")),
                     dir_from_u32(dir),
                 ));
             }
@@ -148,17 +148,17 @@ pub fn ev_iter(
     let mut result = Vec::new();
     let evt = trie.query_deep([KEY_AEVT, aid]);
     for (eid, _) in evt.query_all() {
-        let eid = eid.as_u32().expect("u32 key");
+        let eid = eid.as_keyno().expect("keyno key");
         let mut entries = Vec::new();
         let vt = trie.query_deep([KEY_AEVT, aid, eid]);
         for (vid, _) in vt.query_all() {
-            let vid_id = vid.as_u32().expect("u32 key");
+            let vid_id = vid.as_keyno().expect("keyno key");
             let vt2 = trie.query_deep([KEY_AEVT, aid, eid, vid_id]);
             for (tx_ein, dir_val) in vt2.query_all() {
-                if let SkyValue::U32(dir) = dir_val {
+                if let SkyValue::Keyno(dir) = dir_val {
                     entries.push((
                         Vid::from_id(vid_id),
-                        Ein::from(tx_ein.as_u32().expect("u32 key")),
+                        Ein::from(tx_ein.as_keyno().expect("keyno key")),
                         dir_from_u32(dir),
                     ));
                 }
@@ -187,17 +187,17 @@ pub fn facts_for_attr(
     let aid_id = aid.to_id();
     let evt = trie.query_deep([KEY_AEVT, aid_id]);
     for (eid, _) in evt.query_all() {
-        let eid = eid.as_u32().expect("u32 key");
+        let eid = eid.as_keyno().expect("keyno key");
         let mut entries = Vec::new();
         let vt = trie.query_deep([KEY_AEVT, aid_id, eid]);
         for (vid, _) in vt.query_all() {
-            let vid_id = vid.as_u32().expect("u32 key");
+            let vid_id = vid.as_keyno().expect("keyno key");
             let vt2 = trie.query_deep([KEY_AEVT, aid_id, eid, vid_id]);
             for (tx_ein, dir_val) in vt2.query_all() {
-                if let SkyValue::U32(dir) = dir_val {
+                if let SkyValue::Keyno(dir) = dir_val {
                     entries.push((
                         Vid::from_id(vid_id),
-                        Ein::from(tx_ein.as_u32().expect("u32 key")),
+                        Ein::from(tx_ein.as_keyno().expect("keyno key")),
                         dir_from_u32(dir),
                     ));
                 }

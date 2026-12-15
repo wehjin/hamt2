@@ -37,52 +37,53 @@ pub fn insert_kv_deep(root: MapBase, key: &[SkyValue], value: SkyValue) -> MapBa
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::keyno;
     use crate::services::map_base;
-
-    fn k(n: u32) -> SkyValue {
-        SkyValue::U32(n)
-    }
 
     #[test]
     fn insert_deep_and_query() {
         let root = MapBase::empty();
-        let root = insert_kv_deep(root, &[k(1), k(2), k(3)], SkyValue::U32(42));
+        let root = insert_kv_deep(root, &[keyno(1), keyno(2), keyno(3)], keyno(42));
         assert_eq!(
-            map_base::query_value_deep_ref(&root, &[k(1), k(2), k(3)]).cloned(),
-            Some(SkyValue::U32(42))
+            map_base::query_value_deep_ref(&root, &[keyno(1), keyno(2), keyno(3)]).cloned(),
+            Some(keyno(42))
         );
 
         // Sibling paths coexist.
-        let root = insert_kv_deep(root, &[k(1), k(2), k(4)], SkyValue::U32(43));
+        let root = insert_kv_deep(root, &[keyno(1), keyno(2), keyno(4)], keyno(43));
         assert_eq!(
-            map_base::query_value_deep_ref(&root, &[k(1), k(2), k(3)]).cloned(),
-            Some(SkyValue::U32(42))
+            map_base::query_value_deep_ref(&root, &[keyno(1), keyno(2), keyno(3)]).cloned(),
+            Some(keyno(42))
         );
         assert_eq!(
-            map_base::query_value_deep_ref(&root, &[k(1), k(2), k(4)]).cloned(),
-            Some(SkyValue::U32(43))
+            map_base::query_value_deep_ref(&root, &[keyno(1), keyno(2), keyno(4)]).cloned(),
+            Some(keyno(43))
         );
     }
 
     #[test]
     fn insert_deep_is_persistent() {
         let root = MapBase::empty();
-        let next = insert_kv_deep(root.clone(), &[k(1), k(2), k(3)], SkyValue::U32(42));
+        let next = insert_kv_deep(root.clone(), &[keyno(1), keyno(2), keyno(3)], keyno(42));
         // The original root is unchanged.
-        assert_eq!(map_base::query_value_deep_ref(&root, &[k(1), k(2), k(3)]), None);
         assert_eq!(
-            map_base::query_value_deep_ref(&next, &[k(1), k(2), k(3)]).cloned(),
-            Some(SkyValue::U32(42))
+            map_base::query_value_deep_ref(&root, &[keyno(1), keyno(2), keyno(3)]),
+            None
+        );
+        assert_eq!(
+            map_base::query_value_deep_ref(&next, &[keyno(1), keyno(2), keyno(3)]).cloned(),
+            Some(keyno(42))
         );
     }
 
     #[test]
     fn insert_deep_creates_missing_path() {
         let root = MapBase::empty();
-        let root = insert_kv_deep(root, &[k(5), k(6), k(7), k(8)], SkyValue::U32(99));
+        let root = insert_kv_deep(root, &[keyno(5), keyno(6), keyno(7), keyno(8)], keyno(99));
         assert_eq!(
-            map_base::query_value_deep_ref(&root, &[k(5), k(6), k(7), k(8)]).cloned(),
-            Some(SkyValue::U32(99))
+            map_base::query_value_deep_ref(&root, &[keyno(5), keyno(6), keyno(7), keyno(8)])
+                .cloned(),
+            Some(keyno(99))
         );
     }
 
@@ -90,6 +91,6 @@ mod tests {
     #[should_panic(expected = "empty deep path")]
     fn insert_deep_empty_path_panics() {
         let root = MapBase::empty();
-        let _ = insert_kv_deep(root, &[], SkyValue::U32(1));
+        let _ = insert_kv_deep(root, &[], keyno(1));
     }
 }

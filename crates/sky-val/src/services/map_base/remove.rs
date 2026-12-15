@@ -85,19 +85,15 @@ fn collapse(mb: MapBase) -> Slot {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{Base, HashKey, MapBase, SkyValue, Slot, SlotMap};
+    use crate::{Base, HashKey, MapBase, Slot, SlotMap, keyno};
     use std::sync::Arc;
 
-    fn k(n: u32) -> SkyValue {
-        SkyValue::U32(n)
-    }
-
     fn single_leaf(n: u32) -> MapBase {
-        let key = HashKey::new(k(n));
+        let key = HashKey::new(keyno(n));
         MapBase {
             map: SlotMap::set_map_index_bit(key.map_index()),
             base: Arc::new(Base {
-                slots: vec![Slot::one_kv(key, k(n))],
+                slots: vec![Slot::one_kv(key, keyno(n))],
             }),
         }
     }
@@ -105,19 +101,19 @@ mod tests {
     #[test]
     fn remove_absent_is_unchanged() {
         let trie = MapBase::empty();
-        let (out, removed) = remove_kv(trie.clone(), HashKey::new(k(7)));
+        let (out, removed) = remove_kv(trie.clone(), HashKey::new(keyno(7)));
         assert_eq!(out, trie);
         assert_eq!(removed, None);
     }
 
     #[test]
     fn remove_existing_returns_value_and_empties() {
-        let key = HashKey::new(k(7));
+        let key = HashKey::new(keyno(7));
         let trie = single_leaf(7);
         assert_eq!(trie.map.slot_count(), 1);
 
         let (out, removed) = remove_kv(trie, key);
-        assert_eq!(removed, Some(k(7)));
+        assert_eq!(removed, Some(keyno(7)));
         assert_eq!(out.map.slot_count(), 0);
         assert_eq!(out, MapBase::empty());
     }
@@ -125,7 +121,7 @@ mod tests {
     #[test]
     fn collapse_promotes_single_key_value() {
         match collapse(single_leaf(7)) {
-            Slot::KeyValue(kv) => assert_eq!(kv.value(), &k(7)),
+            Slot::KeyValue(kv) => assert_eq!(kv.value(), &keyno(7)),
             _ => panic!("expected key-value slot"),
         }
     }

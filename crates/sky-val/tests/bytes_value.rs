@@ -1,4 +1,4 @@
-use sky_val::{SkyBytes, SkyValue, bytes, nil, string};
+use sky_val::{SkyBytes, SkyValue, bytes, keyno, nil, string};
 
 #[test]
 fn bytes_constructs_the_variant() {
@@ -22,7 +22,7 @@ fn as_bytes_returns_the_slice() {
     assert_eq!(bytes(b"hello").as_bytes(), Some(b"hello".as_slice()));
     assert_eq!(bytes(b"").as_bytes(), Some(b"".as_slice()));
     assert_eq!(string("hello").as_bytes(), None);
-    assert_eq!(SkyValue::U32(1).as_bytes(), None);
+    assert_eq!(keyno(1).as_bytes(), None);
     assert_eq!(nil().as_bytes(), None);
 }
 

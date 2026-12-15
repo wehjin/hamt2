@@ -11,9 +11,9 @@ impl SkyMapIterator {
         Self { jobs }
     }
 
-    pub fn u32s(self) -> impl Iterator<Item = (SkyValue, u32)> {
+    pub fn keynos(self) -> impl Iterator<Item = (SkyValue, u32)> {
         self.filter_map(|(k, v)| match v {
-            SkyValue::U32(v) => Some((k, v)),
+            SkyValue::Keyno(v) => Some((k, v)),
             SkyValue::Map(_) => None,
             SkyValue::Bytes(_) => None,
             SkyValue::String(_) => None,
@@ -24,7 +24,7 @@ impl SkyMapIterator {
     }
     pub fn tries(self) -> impl Iterator<Item = (SkyValue, SkyMap)> {
         self.filter_map(|(k, v)| match v {
-            SkyValue::U32(_) => None,
+            SkyValue::Keyno(_) => None,
             SkyValue::Map(v) => Some((k, v)),
             SkyValue::Bytes(_) => None,
             SkyValue::String(_) => None,

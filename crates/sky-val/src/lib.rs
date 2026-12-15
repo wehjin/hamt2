@@ -19,6 +19,11 @@ pub fn nil() -> SkyValue {
     SkyValue::Nil
 }
 
+/// A `Keyno` variant holding `value`.
+pub fn keyno(value: u32) -> SkyValue {
+    SkyValue::Keyno(value)
+}
+
 /// A `Bytes` variant holding `value`'s bytes.
 pub fn bytes(value: impl AsRef<[u8]>) -> SkyValue {
     SkyValue::Bytes(SkyBytes::from(value.as_ref()))

@@ -1,15 +1,15 @@
-use sky_val::{SkyValue, bool, bytes, empty_map, int, nil, string};
+use sky_val::{SkyValue, bool, bytes, empty_map, int, keyno, nil, string};
 
 /// Representative distinct values covering every `SkyValue` variant, including
-/// cross-variant "similar payload" cases (`U32(0)` vs `int(0)` vs `bool(false)`
+/// cross-variant "similar payload" cases (`keyno(0)` vs `int(0)` vs `bool(false)`
 /// vs `Nil`). The exhaustive match makes adding a new variant a compile error
 /// here, prompting a new sample before any consolidated test silently misses it.
 #[allow(dead_code)]
 pub fn sample_values() -> Vec<SkyValue> {
     let samples = vec![
-        SkyValue::U32(0),
-        SkyValue::U32(1),
-        SkyValue::U32(42),
+        keyno(0),
+        keyno(1),
+        keyno(42),
         bytes(b""),
         bytes(b"sample"),
         string(""),
@@ -24,7 +24,7 @@ pub fn sample_values() -> Vec<SkyValue> {
         int(i64::MIN),
         int(i64::MAX),
         empty_map(),
-        empty_map().insert(1, 1u32),
+        empty_map().insert(keyno(1), keyno(1)),
         nil(),
     ];
     assert_all_variants_covered(&samples);
@@ -39,7 +39,7 @@ pub fn sample_leaf_values() -> Vec<SkyValue> {
     sample_values()
         .into_iter()
         .filter(|value| match value {
-            SkyValue::U32(_) => true,
+            SkyValue::Keyno(_) => true,
             SkyValue::Map(_) => false,
             SkyValue::Bytes(_) => true,
             SkyValue::String(_) => true,
@@ -53,7 +53,7 @@ pub fn sample_leaf_values() -> Vec<SkyValue> {
 fn assert_all_variants_covered(samples: &[SkyValue]) {
     for value in samples {
         match value {
-            SkyValue::U32(_) => {}
+            SkyValue::Keyno(_) => {}
             SkyValue::Map(_) => {}
             SkyValue::Bytes(_) => {}
             SkyValue::String(_) => {}

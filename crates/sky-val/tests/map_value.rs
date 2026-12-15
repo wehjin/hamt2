@@ -1,7 +1,7 @@
 mod common;
 
 use common::sample_values;
-use sky_val::{SkyValue, empty_map};
+use sky_val::{empty_map, keyno};
 
 #[test]
 fn all_value_variants_round_trip() {
@@ -26,10 +26,10 @@ fn all_key_variants_round_trip_and_stay_distinct() {
     // Distinctness: every sample key survived as its own entry.
     assert_eq!(value.query_all().len(), samples.len());
     for (i, sample) in samples.iter().enumerate() {
-        assert_eq!(value.query(sample.clone()), SkyValue::U32(i as u32));
+        assert_eq!(value.query(sample.clone()), keyno(i as u32));
         assert!(value.contains(sample.clone()));
     }
-    assert!(!value.contains(SkyValue::U32(u32::MAX)));
+    assert!(!value.contains(keyno(u32::MAX)));
 }
 
 #[test]
@@ -38,12 +38,12 @@ fn overwrite_preserves_original_for_all_key_variants() {
     for (i, key) in samples.iter().enumerate() {
         let sibling = samples[(i + 1) % samples.len()].clone();
         let base = empty_map()
-            .insert(key.clone(), 10u32)
-            .insert(sibling.clone(), 20u32);
-        let out = base.insert(key.clone(), 99u32);
-        assert_eq!(base.query(key.clone()), SkyValue::U32(10)); // original unchanged
-        assert_eq!(base.query(sibling.clone()), SkyValue::U32(20));
-        assert_eq!(out.query(key.clone()), SkyValue::U32(99));
-        assert_eq!(out.query(sibling.clone()), SkyValue::U32(20));
+            .insert(key.clone(), keyno(10))
+            .insert(sibling.clone(), keyno(20));
+        let out = base.insert(key.clone(), keyno(99));
+        assert_eq!(base.query(key.clone()), keyno(10)); // original unchanged
+        assert_eq!(base.query(sibling.clone()), keyno(20));
+        assert_eq!(out.query(key.clone()), keyno(99));
+        assert_eq!(out.query(sibling.clone()), keyno(20));
     }
 }

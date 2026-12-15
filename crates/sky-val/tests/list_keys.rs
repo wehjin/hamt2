@@ -1,10 +1,10 @@
-use sky_val::{SkyMap, SkyValue};
+use sky_val::{SkyMap, keyno};
 
 #[test]
 fn list_keys_works() {
-    let trie = SkyMap::new().insert(33, 33).insert(34, 34);
+    let trie = SkyMap::new().insert(keyno(33), keyno(33)).insert(keyno(34), keyno(34));
 
     let mut keys = trie.list_keys();
     keys.sort();
-    assert_eq!(keys, vec![SkyValue::U32(33), SkyValue::U32(34)])
+    assert_eq!(keys, vec![keyno(33), keyno(34)])
 }

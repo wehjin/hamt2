@@ -74,41 +74,41 @@ impl SkyMap {
 
 #[cfg(test)]
 mod tests {
-    use crate::{SkyMap, SkyValue};
+    use crate::{SkyMap, SkyValue, keyno};
 
     #[test]
     fn insert_returns_new_trie() {
         let trie = SkyMap::new();
-        let next = trie.insert(7, 7);
-        assert_eq!(trie.get(7), None);
-        assert_eq!(next.get(7), Some(&SkyValue::U32(7)));
+        let next = trie.insert(keyno(7), keyno(7));
+        assert_eq!(trie.get(keyno(7)), None);
+        assert_eq!(next.get(keyno(7)), Some(&keyno(7)));
     }
 
     #[test]
     fn insert_deep_returns_new_trie() {
         let trie = SkyMap::new();
-        let next = trie.insert_deep([1, 2, 3], 42);
-        assert_eq!(trie.get_in([1, 2, 3]), None);
-        assert_eq!(next.get_in([1, 2, 3]), Some(&SkyValue::U32(42)));
+        let next = trie.insert_deep([1u32, 2, 3], keyno(42));
+        assert_eq!(trie.get_in([1u32, 2, 3]), None);
+        assert_eq!(next.get_in([1u32, 2, 3]), Some(&keyno(42)));
     }
 
     #[test]
     fn remove_returns_new_trie() {
-        let trie = SkyMap::new().insert(7, 7);
-        let (next, removed) = trie.remove(7);
-        assert_eq!(trie.get(7), Some(&SkyValue::U32(7)));
-        assert_eq!(removed, Some(SkyValue::U32(7)));
-        assert_eq!(next.get(7), None);
+        let trie = SkyMap::new().insert(keyno(7), keyno(7));
+        let (next, removed) = trie.remove(keyno(7));
+        assert_eq!(trie.get(keyno(7)), Some(&keyno(7)));
+        assert_eq!(removed, Some(keyno(7)));
+        assert_eq!(next.get(keyno(7)), None);
     }
 
     #[test]
     fn query_deep_returns_trie() {
-        let trie = SkyMap::new().insert_deep([1, 2, 3], 42);
-        let sub = match trie.get_in([1, 2]) {
+        let trie = SkyMap::new().insert_deep([1u32, 2, 3], keyno(42));
+        let sub = match trie.get_in([1u32, 2]) {
             Some(SkyValue::Map(t)) => t,
             _ => panic!("expected trie"),
         };
-        assert_eq!(sub.get(3), Some(&SkyValue::U32(42)));
-        assert_eq!(trie.get_in([1, 9]), None);
+        assert_eq!(sub.get(keyno(3)), Some(&keyno(42)));
+        assert_eq!(trie.get_in([1u32, 9]), None);
     }
 }

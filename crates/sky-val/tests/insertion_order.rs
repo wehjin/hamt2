@@ -1,7 +1,7 @@
 mod common;
 
 use common::sample_values;
-use sky_val::SkyMap;
+use sky_val::{SkyMap, keyno};
 use std::cmp::Ordering;
 use std::hash::{DefaultHasher, Hash, Hasher};
 
@@ -64,8 +64,13 @@ fn mixed_key_kinds_are_insertion_order_independent() {
 
 #[test]
 fn differing_histories_converge_to_same_value() {
-    let a = SkyMap::new().insert(1, 1u32).insert(2, 2u32).insert(1, 3u32);
-    let b = SkyMap::new().insert(2, 2u32).insert(1, 3u32);
+    let a = SkyMap::new()
+        .insert(keyno(1), keyno(1))
+        .insert(keyno(2), keyno(2))
+        .insert(keyno(1), keyno(3));
+    let b = SkyMap::new()
+        .insert(keyno(2), keyno(2))
+        .insert(keyno(1), keyno(3));
 
     assert_eq!(a, b);
     assert_eq!(hash_of(&a), hash_of(&b));
