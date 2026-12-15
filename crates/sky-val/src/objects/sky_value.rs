@@ -134,12 +134,6 @@ impl SkyValue {
     }
 }
 
-impl From<SkyBytes> for SkyValue {
-    fn from(b: SkyBytes) -> Self {
-        Self::Bytes(b)
-    }
-}
-
 impl From<u32> for SkyValue {
     fn from(v: u32) -> Self {
         Self::Keyno(v)
@@ -155,21 +149,5 @@ impl From<i64> for SkyValue {
 impl From<bool> for SkyValue {
     fn from(v: bool) -> Self {
         Self::Bool(v)
-    }
-}
-
-impl From<&str> for SkyValue {
-    fn from(value: &str) -> Self {
-        SkyValue::String(value.into())
-    }
-}
-impl From<&String> for SkyValue {
-    fn from(value: &String) -> Self {
-        SkyValue::String(value.clone())
-    }
-}
-impl From<String> for SkyValue {
-    fn from(value: String) -> Self {
-        SkyValue::String(value)
     }
 }

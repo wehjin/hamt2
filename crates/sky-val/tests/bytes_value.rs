@@ -1,4 +1,7 @@
-use sky_val::{SkyBytes, SkyValue, bool, bytes, int, keyno, keyword, nil, string};
+mod common;
+
+use common::sample_values;
+use sky_val::{SkyBytes, SkyValue, bytes, string};
 
 #[test]
 fn bytes_constructs_the_variant() {
@@ -8,7 +11,9 @@ fn bytes_constructs_the_variant() {
         bytes(b"hello".as_slice()),
         "array and slice inputs agree"
     );
-    assert_eq!(bytes(b"hello"), bytes(&vec![b'h', b'e', b'l', b'l', b'o']));
+    let owned = vec![b'h', b'e', b'l', b'l', b'o'];
+    assert_eq!(bytes(b"hello"), bytes(&owned));
+    assert_eq!(bytes(b"hello"), bytes(owned));
     assert_eq!(
         bytes([4u8, 5]),
         bytes(vec![4u8, 5]),
@@ -27,22 +32,21 @@ fn bytes_constructs_the_variant() {
 fn as_bytes_returns_the_slice() {
     assert_eq!(bytes(b"hello").as_bytes(), Some(b"hello".as_slice()));
     assert_eq!(bytes(b"").as_bytes(), Some(b"".as_slice()));
-    assert_eq!(string("hello").as_bytes(), None);
-    assert_eq!(keyword("hello").as_bytes(), None);
-    assert_eq!(keyno(1).as_bytes(), None);
-    assert_eq!(int(1).as_bytes(), None);
-    assert_eq!(bool(true).as_bytes(), None);
-    assert_eq!(nil().as_bytes(), None);
+    for sample in sample_values() {
+        assert_eq!(
+            sample.as_bytes().is_some(),
+            matches!(sample, SkyValue::Bytes(_))
+        );
+    }
 }
 
 #[test]
 fn bytes_is_distinct_from_other_variants() {
-    let value = bytes(b"hello");
+    let value = bytes(b"sample");
     assert!(matches!(value, SkyValue::Bytes(_)));
-    assert_ne!(value, string("hello"));
-    assert_ne!(value, keyword("hello"));
-    assert_ne!(value, keyno(1));
-    assert_ne!(value, int(1));
-    assert_ne!(value, bool(true));
-    assert_ne!(value, nil());
+    for sample in sample_values() {
+        if !matches!(sample, SkyValue::Bytes(_)) {
+            assert_ne!(value, sample);
+        }
+    }
 }

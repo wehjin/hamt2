@@ -1,4 +1,7 @@
-use sky_val::{SkyValue, bool, keyno, nil};
+mod common;
+
+use common::sample_values;
+use sky_val::{SkyValue, bool};
 
 #[test]
 fn bool_constructs_both_variants() {
@@ -10,8 +13,9 @@ fn bool_constructs_both_variants() {
 fn as_bool_returns_the_bool() {
     assert_eq!(bool(true).as_bool(), Some(true));
     assert_eq!(bool(false).as_bool(), Some(false));
-    assert_eq!(keyno(1).as_bool(), None);
-    assert_eq!(nil().as_bool(), None);
+    for sample in sample_values() {
+        assert_eq!(sample.as_bool().is_some(), matches!(sample, SkyValue::Bool(_)));
+    }
 }
 
 #[test]

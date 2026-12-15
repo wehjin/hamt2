@@ -1,7 +1,7 @@
 mod common;
 
 use common::sample_leaf_values;
-use sky_val::{bool, int, keyno, map, nil, string};
+use sky_val::{bool, int, keyno, map, nil};
 use std::panic;
 
 #[test]
@@ -114,14 +114,12 @@ fn insert_deep_on_trie_passes_through_and_preserves_original() {
 fn insert_accepts_into_types() {
     let value = nil()
         .insert(7u32, 42u32)
-        .insert(8u32, "hello")
-        .insert("flag", true)
-        .insert(string("owned"), false)
+        .insert(8u32, true)
+        .insert(false, 99u32)
         .insert(9i64, -5i64);
     assert_eq!(value.query(7u32), keyno(42));
-    assert_eq!(value.query(8u32), string("hello"));
-    assert_eq!(value.query("flag"), bool(true));
-    assert_eq!(value.query(string("owned")), bool(false));
+    assert_eq!(value.query(8u32), bool(true));
+    assert_eq!(value.query(false), keyno(99));
     assert_eq!(value.query(9i64), int(-5));
 }
 

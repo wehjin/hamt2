@@ -48,21 +48,3 @@ impl From<&Vec<u8>> for SkyBytes {
         Self(v.as_slice().into())
     }
 }
-
-impl From<&str> for SkyBytes {
-    fn from(s: &str) -> Self {
-        Self(s.as_bytes().into())
-    }
-}
-
-impl From<&String> for SkyBytes {
-    fn from(s: &String) -> Self {
-        Self(s.as_bytes().into())
-    }
-}
-
-impl From<String> for SkyBytes {
-    fn from(s: String) -> Self {
-        s.into_bytes().into()
-    }
-}

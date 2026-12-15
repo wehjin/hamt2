@@ -1,4 +1,7 @@
-use sky_val::{SkyValue, bool, bytes, int, keyno, keyword, nil, string};
+mod common;
+
+use common::sample_values;
+use sky_val::{SkyValue, bytes, keyword, string};
 
 #[test]
 fn keyword_constructs_the_variant() {
@@ -21,10 +24,10 @@ fn keyword_constructs_the_variant() {
 fn as_keyword_returns_the_str() {
     assert_eq!(keyword("name").as_keyword(), Some("name"));
     assert_eq!(keyword("").as_keyword(), Some(""));
-    assert_eq!(string("name").as_keyword(), None);
-    assert_eq!(bytes(b"name").as_keyword(), None);
-    assert_eq!(keyno(1).as_keyword(), None);
-    assert_eq!(int(1).as_keyword(), None);
-    assert_eq!(bool(true).as_keyword(), None);
-    assert_eq!(nil().as_keyword(), None);
+    for sample in sample_values() {
+        assert_eq!(
+            sample.as_keyword().is_some(),
+            matches!(sample, SkyValue::Keyword(_))
+        );
+    }
 }
