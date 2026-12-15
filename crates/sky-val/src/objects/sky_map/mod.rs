@@ -1,11 +1,10 @@
 use crate::MapBase;
 
 pub mod iterator;
-pub(crate) mod methods;
+pub mod methods;
 
-/// An immutable, persistent trie. `Clone` is a cheap snapshot (structural
-/// sharing via `Arc`), and every insert returns a new trie, leaving the
-/// original unchanged.
+/// An immutable, persistent map. `Clone` is a cheap snapshot and every insert returns a new map,
+/// leaving the original unchanged.
 #[derive(Debug, Clone, Eq, PartialEq, Ord, PartialOrd, Hash)]
 pub struct SkyMap {
     pub(crate) root: MapBase,
