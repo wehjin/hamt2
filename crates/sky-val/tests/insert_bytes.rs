@@ -1,4 +1,4 @@
-use sky_val::{SkyValue, empty_map};
+use sky_val::{bytes, empty_map};
 
 #[test]
 fn sequential_lengths() {
@@ -67,9 +67,6 @@ fn assert_byte_tests<const N: usize>(tests: [(u32, &[u8]); N]) {
     for i in 0..tests.len() {
         let (id, value) = tests[i];
         let key = 100 + id;
-        let SkyValue::Bytes(bytes) = trie.query(key) else {
-            panic!("value should be bytes");
-        };
-        assert_eq!(bytes.as_slice(), value)
+        assert_eq!(trie.query(key), bytes(value))
     }
 }

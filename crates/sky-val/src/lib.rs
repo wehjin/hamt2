@@ -14,6 +14,11 @@ pub fn empty_map() -> SkyValue {
     SkyValue::Map(SkyMap::new())
 }
 
+/// A `Bytes` variant holding `value`'s bytes.
+pub fn bytes(value: impl AsRef<[u8]>) -> SkyValue {
+    SkyValue::Bytes(SkyBytes::from(value.as_ref()))
+}
+
 /// A `Bool` variant holding `value`.
 pub fn bool(value: bool) -> SkyValue {
     SkyValue::Bool(value)

@@ -1,4 +1,4 @@
-use sky_val::{SkyValue, string};
+use sky_val::{SkyValue, bytes, string};
 
 #[test]
 fn string_constructs_the_variant() {
@@ -15,7 +15,7 @@ fn string_constructs_the_variant() {
 fn as_str_returns_the_str() {
     assert_eq!(string("hello").as_str(), Some("hello"));
     assert_eq!(string("").as_str(), Some(""));
-    assert_eq!(SkyValue::from_bytes(b"hello".as_slice()).as_str(), None);
+    assert_eq!(bytes(b"hello").as_str(), None);
     assert_eq!(SkyValue::U32(1).as_str(), None);
     assert_eq!(SkyValue::Nil.as_str(), None);
 }
@@ -30,5 +30,5 @@ fn from_string_types_convert() {
     let value: SkyValue = owned.clone().into();
     assert_eq!(value, string("owned"));
     // Strings no longer convert to Bytes.
-    assert_ne!(value, SkyValue::from_bytes(b"owned".as_slice()));
+    assert_ne!(value, bytes(b"owned"));
 }

@@ -14,11 +14,6 @@ pub enum SkyValue {
 }
 
 impl SkyValue {
-    /// A `Bytes` value holding `value`'s bytes.
-    pub fn from_bytes(value: impl AsRef<[u8]>) -> SkyValue {
-        SkyValue::Bytes(SkyBytes::from(value.as_ref()))
-    }
-
     /// The `u32` if this value is `U32`, otherwise `None`.
     pub fn as_u32(&self) -> Option<u32> {
         match self {
@@ -128,6 +123,12 @@ impl SkyValue {
 impl From<SkyMap> for SkyValue {
     fn from(t: SkyMap) -> Self {
         Self::Map(t)
+    }
+}
+
+impl From<SkyBytes> for SkyValue {
+    fn from(b: SkyBytes) -> Self {
+        Self::Bytes(b)
     }
 }
 
