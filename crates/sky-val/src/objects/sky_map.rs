@@ -14,6 +14,12 @@ impl Default for SkyMap {
     }
 }
 
+impl From<()> for SkyMap {
+    fn from(_: ()) -> Self {
+        Self::new()
+    }
+}
+
 impl SkyMap {
     pub fn new() -> Self {
         Self {

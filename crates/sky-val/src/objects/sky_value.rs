@@ -134,12 +134,6 @@ impl SkyValue {
     }
 }
 
-impl From<SkyMap> for SkyValue {
-    fn from(t: SkyMap) -> Self {
-        Self::Map(t)
-    }
-}
-
 impl From<SkyBytes> for SkyValue {
     fn from(b: SkyBytes) -> Self {
         Self::Bytes(b)

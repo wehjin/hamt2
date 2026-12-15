@@ -1,4 +1,4 @@
-use sky_val::{bytes, empty_map};
+use sky_val::{bytes, nil};
 
 #[test]
 fn sequential_lengths() {
@@ -58,7 +58,7 @@ fn lengths_around_dword_boundaries() {
 }
 
 fn assert_byte_tests<const N: usize>(tests: [(u32, &[u8]); N]) {
-    let mut trie = empty_map();
+    let mut trie = nil();
     for i in 0..tests.len() {
         let (id, value) = tests[i];
         let key = 100 + id;

@@ -259,7 +259,7 @@ mod tests {
 
     #[test]
     fn history_is_retained() {
-        let mut trie = empty_map();
+        let mut trie = map(());
         let tx1 = Ein::random(&[1u8; 16]);
         let tx2 = Ein::random(&[2u8; 16]);
         let mut order = HashMap::new();

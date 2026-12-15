@@ -1,23 +1,23 @@
 mod common;
 
 use common::sample_leaf_values;
-use sky_val::{bool, empty_map, int, keyno, nil, string};
+use sky_val::{bool, int, keyno, map, nil, string};
 use std::panic;
 
 #[test]
 fn query_passes_through_trie() {
-    let value = empty_map().insert(keyno(7), keyno(42));
+    let value = nil().insert(keyno(7), keyno(42));
     assert_eq!(value.query(keyno(7)), keyno(42));
     assert_eq!(value.query(keyno(8)), nil());
 }
 
 #[test]
 fn query_deep_passes_through_trie() {
-    let value = empty_map().insert_deep([1u32, 2, 3], keyno(42));
+    let value = nil().insert_deep([1u32, 2, 3], keyno(42));
     assert_eq!(value.query_deep([1u32, 2, 3]), keyno(42));
     assert_eq!(
         value.query_deep([1u32, 2]),
-        empty_map().insert(keyno(3), keyno(42))
+        map(()).insert(keyno(3), keyno(42))
     );
     assert_eq!(value.query_deep([1u32, 9]), nil());
 }
@@ -38,13 +38,13 @@ fn query_deep_on_leaf_returns_nil() {
 
 #[test]
 fn query_all_passes_through_trie() {
-    let value = empty_map().insert(keyno(7), keyno(42));
+    let value = nil().insert(keyno(7), keyno(42));
     assert_eq!(value.query_all(), vec![(keyno(7), keyno(42))]);
 }
 
 #[test]
 fn query_all_returns_all_entries() {
-    let mut got = empty_map()
+    let mut got = nil()
         .insert(keyno(1), keyno(10))
         .insert(keyno(2), keyno(20))
         .query_all();
@@ -57,7 +57,7 @@ fn query_all_returns_all_entries() {
 
 #[test]
 fn query_all_on_empty_trie_is_empty() {
-    assert_eq!(empty_map().query_all(), Vec::new());
+    assert_eq!(map(()).query_all(), Vec::new());
 }
 
 #[test]
@@ -70,7 +70,7 @@ fn query_all_on_leaf_panics() {
 
 #[test]
 fn contains_passes_through_trie() {
-    let value = empty_map()
+    let value = nil()
         .insert(keyno(7), keyno(42))
         .insert(keyno(8), nil());
     assert!(value.contains(keyno(7)));
@@ -87,7 +87,7 @@ fn contains_on_leaf_is_false() {
 
 #[test]
 fn insert_on_trie_passes_through_and_preserves_original() {
-    let base = empty_map().insert(keyno(1), keyno(10));
+    let base = nil().insert(keyno(1), keyno(10));
     let out = base.insert(keyno(2), keyno(20));
     assert_eq!(base.query(keyno(2)), nil());
     assert_eq!(out.query(keyno(1)), keyno(10));
@@ -96,14 +96,14 @@ fn insert_on_trie_passes_through_and_preserves_original() {
 
 #[test]
 fn insert_overwrites_existing_key() {
-    let value = empty_map().insert(keyno(1), keyno(10));
+    let value = nil().insert(keyno(1), keyno(10));
     let out = value.insert(keyno(1), keyno(99));
     assert_eq!(out.query(keyno(1)), keyno(99));
 }
 
 #[test]
 fn insert_deep_on_trie_passes_through_and_preserves_original() {
-    let base = empty_map().insert_deep([1u32, 2], keyno(10));
+    let base = nil().insert_deep([1u32, 2], keyno(10));
     let out = base.insert_deep([1u32, 3], keyno(20));
     assert_eq!(base.query_deep([1u32, 3]), nil());
     assert_eq!(out.query_deep([1u32, 2]), keyno(10));
@@ -143,16 +143,9 @@ fn insert_deep_on_leaf_panics() {
 
 #[test]
 fn nil_and_absent_keys_return_nil() {
-    let value = empty_map().insert(keyno(7), nil());
+    let value = nil().insert(keyno(7), nil());
     assert_eq!(value.query(keyno(7)), nil());
     assert_eq!(value.query(keyno(8)), nil());
-}
-
-#[test]
-fn empty_map_is_empty() {
-    let value = empty_map();
-    assert!(value.query_all().is_empty());
-    assert!(!value.contains(keyno(1)));
 }
 
 /// Runs `operation`, returning its panic message. Panics if `operation`

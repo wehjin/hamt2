@@ -9,9 +9,9 @@ pub(crate) use crate::types::*;
 #[cfg(test)]
 mod tests;
 
-/// A fresh, empty `Map` variant.
-pub fn empty_map() -> SkyValue {
-    SkyValue::Map(SkyMap::new())
+/// A `Map` variant holding `value`.
+pub fn map(value: impl Into<SkyMap>) -> SkyValue {
+    SkyValue::Map(value.into())
 }
 
 /// A `Nil` variant.
