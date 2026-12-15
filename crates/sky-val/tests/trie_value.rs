@@ -1,7 +1,7 @@
 mod common;
 
 use common::sample_leaf_values;
-use sky_val::{bool, int, keyno, map, nil};
+use sky_val::{keyno, map, nil};
 use std::panic;
 
 #[test]
@@ -13,13 +13,13 @@ fn query_passes_through_trie() {
 
 #[test]
 fn query_deep_passes_through_trie() {
-    let value = nil().insert_deep([1u32, 2, 3], keyno(42));
-    assert_eq!(value.query_deep([1u32, 2, 3]), keyno(42));
+    let value = nil().insert_deep([1, 2, 3].map(keyno), keyno(42));
+    assert_eq!(value.query_deep([1, 2, 3].map(keyno)), keyno(42));
     assert_eq!(
-        value.query_deep([1u32, 2]),
+        value.query_deep([1, 2].map(keyno)),
         map(()).insert(keyno(3), keyno(42))
     );
-    assert_eq!(value.query_deep([1u32, 9]), nil());
+    assert_eq!(value.query_deep([1, 9].map(keyno)), nil());
 }
 
 #[test]
@@ -32,7 +32,7 @@ fn query_on_leaf_returns_nil() {
 #[test]
 fn query_deep_on_leaf_returns_nil() {
     for leaf in sample_leaf_values() {
-        assert_eq!(leaf.query_deep([1u32, 2]), nil());
+        assert_eq!(leaf.query_deep([1, 2].map(keyno)), nil());
     }
 }
 
@@ -103,24 +103,11 @@ fn insert_overwrites_existing_key() {
 
 #[test]
 fn insert_deep_on_trie_passes_through_and_preserves_original() {
-    let base = nil().insert_deep([1u32, 2], keyno(10));
-    let out = base.insert_deep([1u32, 3], keyno(20));
-    assert_eq!(base.query_deep([1u32, 3]), nil());
-    assert_eq!(out.query_deep([1u32, 2]), keyno(10));
-    assert_eq!(out.query_deep([1u32, 3]), keyno(20));
-}
-
-#[test]
-fn insert_accepts_into_types() {
-    let value = nil()
-        .insert(7u32, 42u32)
-        .insert(8u32, true)
-        .insert(false, 99u32)
-        .insert(9i64, -5i64);
-    assert_eq!(value.query(7u32), keyno(42));
-    assert_eq!(value.query(8u32), bool(true));
-    assert_eq!(value.query(false), keyno(99));
-    assert_eq!(value.query(9i64), int(-5));
+    let base = nil().insert_deep([1, 2].map(keyno), keyno(10));
+    let out = base.insert_deep([1, 3].map(keyno), keyno(20));
+    assert_eq!(base.query_deep([1, 3].map(keyno)), nil());
+    assert_eq!(out.query_deep([1, 2].map(keyno)), keyno(10));
+    assert_eq!(out.query_deep([1, 3].map(keyno)), keyno(20));
 }
 
 #[test]
@@ -134,7 +121,7 @@ fn insert_on_leaf_panics() {
 #[test]
 fn insert_deep_on_leaf_panics() {
     for leaf in sample_leaf_values() {
-        let message = panic_message(move || leaf.insert_deep([1u32, 2], keyno(1)));
+        let message = panic_message(move || leaf.insert_deep([1, 2].map(keyno), keyno(1)));
         assert!(message.contains("leaf"), "panic message was: {message}");
     }
 }

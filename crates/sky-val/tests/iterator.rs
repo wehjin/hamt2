@@ -8,9 +8,9 @@ fn into_iter_yields_keynos() {
     let samples = sample_values();
     let mut trie = SkyMap::new();
     for (i, sample) in samples.iter().enumerate() {
-        trie = trie.insert(i as u32, sample.clone());
+        trie = trie.insert(keyno(i as u32), sample.clone());
     }
-    trie = trie.insert_deep([100u32, 4], keyno(34));
+    trie = trie.insert_deep([100, 4].map(keyno), keyno(34));
 
     let mut keynos = trie.into_iter().keynos().collect::<Vec<_>>();
     keynos.sort_by_key(|(key, _)| key.clone());
@@ -27,9 +27,9 @@ fn into_iter_yields_tries() {
     let samples = sample_values();
     let mut trie = SkyMap::new();
     for (i, sample) in samples.iter().enumerate() {
-        trie = trie.insert(i as u32, sample.clone());
+        trie = trie.insert(keyno(i as u32), sample.clone());
     }
-    trie = trie.insert_deep([100u32, 4], keyno(34));
+    trie = trie.insert_deep([100, 4].map(keyno), keyno(34));
 
     let tries = trie.clone().into_iter().tries().collect::<Vec<_>>();
     let map_samples = samples
@@ -38,11 +38,11 @@ fn into_iter_yields_tries() {
         .count();
     assert_eq!(map_samples + 1, tries.len());
 
-    let sub = match trie.get(100u32) {
+    let sub = match trie.get(keyno(100)) {
         Some(SkyValue::Map(t)) => t,
         _ => panic!("expected a subtrie at key 100"),
     };
-    assert_eq!(sub.get(4u32), Some(&keyno(34)));
+    assert_eq!(sub.get(keyno(4)), Some(&keyno(34)));
 }
 
 #[test]

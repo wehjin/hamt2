@@ -8,11 +8,11 @@ fn all_value_variants_round_trip() {
     let samples = sample_values();
     let mut value = map(());
     for (i, sample) in samples.iter().enumerate() {
-        value = value.insert(i as u32, sample.clone());
+        value = value.insert(keyno(i as u32), sample.clone());
     }
     for (i, sample) in samples.iter().enumerate() {
-        assert_eq!(value.query(i as u32), *sample);
-        assert!(value.contains(i as u32));
+        assert_eq!(value.query(keyno(i as u32)), *sample);
+        assert!(value.contains(keyno(i as u32)));
     }
 }
 
@@ -21,7 +21,7 @@ fn all_key_variants_round_trip_and_stay_distinct() {
     let samples = sample_values();
     let mut value = map(());
     for (i, sample) in samples.iter().enumerate() {
-        value = value.insert(sample.clone(), i as u32);
+        value = value.insert(sample.clone(), keyno(i as u32));
     }
     // Distinctness: every sample key survived as its own entry.
     assert_eq!(value.query_all().len(), samples.len());

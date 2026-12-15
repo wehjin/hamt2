@@ -64,17 +64,18 @@ const SEARCH_SIZE: usize = 4000;
 /// Inserts `val` into the value table, returning the updated trie and the
 /// hash-consed `Vid` for the value. The input trie is left unchanged.
 pub fn insert(trie: &SkyValue, val: Val) -> Result<(SkyValue, Vid), TransactError> {
-    let val_table = trie.query_deep([KEY_VAL_TABLE]);
+    let val_table = trie.query_deep([keyno(KEY_VAL_TABLE)]);
     let encoded = bytes_from_val(&val);
     let mut vid = Vid::for_search(universal_hash::hash(&encoded, 0));
     for _ in 0..SEARCH_SIZE {
-        if !val_table.contains(vid.to_id()) {
-            let new_val_table = val_table.insert(vid.to_id(), bytes(encoded));
-            let new_trie = trie.insert_deep([KEY_VAL_TABLE], new_val_table);
+        let vid_key = keyno(vid.to_id());
+        if !val_table.contains(vid_key.clone()) {
+            let new_val_table = val_table.insert(vid_key, bytes(encoded));
+            let new_trie = trie.insert_deep([keyno(KEY_VAL_TABLE)], new_val_table);
             debug_assert_eq!(query(&new_trie, vid).expect("should find val"), Some(val));
             return Ok((new_trie, vid));
         }
-        if let Some(existing) = val_table.query(vid.to_id()).as_bytes()
+        if let Some(existing) = val_table.query(vid_key).as_bytes()
             && existing == encoded.as_slice()
         {
             return Ok((trie.clone(), vid));
@@ -85,7 +86,9 @@ pub fn insert(trie: &SkyValue, val: Val) -> Result<(SkyValue, Vid), TransactErro
 }
 
 pub fn query(trie: &SkyValue, vid: Vid) -> Result<Option<Val>, QueryError> {
-    let value = trie.query_deep([KEY_VAL_TABLE]).query(vid.to_id());
+    let value = trie
+        .query_deep([keyno(KEY_VAL_TABLE)])
+        .query(keyno(vid.to_id()));
     let val = if let Some(existing) = value.as_bytes() {
         Some(val_from_bytes(existing))
     } else {

@@ -105,7 +105,7 @@ fn remove_then_insert_round_trips() {
         .insert(keyno(1), keyno(1))
         .insert(keyno(2), keyno(2))
         .insert(keyno(3), keyno(3))
-        .insert_deep([4u32, 5], keyno(45));
+        .insert_deep([4, 5].map(keyno), keyno(45));
 
     let (reduced, removed) = trie.remove(keyno(2));
     assert_eq!(removed, Some(keyno(2)));

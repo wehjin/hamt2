@@ -32,36 +32,32 @@ impl SkyMap {
     }
 
     /// Inserts `value` at `key`, returning a new trie. The original is unchanged.
-    pub fn insert(&self, key: impl Into<SkyValue>, value: impl Into<SkyValue>) -> SkyMap {
-        let root = map_base::insert_kv(self.root.clone(), HashKey::new(key.into()), value.into());
+    pub fn insert(&self, key: SkyValue, value: SkyValue) -> SkyMap {
+        let root = map_base::insert_kv(self.root.clone(), HashKey::new(key), value);
         SkyMap { root }
     }
 
     /// Inserts `value` at the deep path `path`, returning a new trie. The
     /// original is unchanged.
-    pub fn insert_deep<I>(&self, path: I, value: impl Into<SkyValue>) -> SkyMap
-    where
-        I: IntoIterator,
-        I::Item: Into<SkyValue>,
-    {
-        let path: Vec<SkyValue> = path.into_iter().map(Into::into).collect();
-        let root = map_base::insert_kv_deep(self.root.clone(), &path, value.into());
+    pub fn insert_deep(
+        &self,
+        path: impl IntoIterator<Item = SkyValue>,
+        value: SkyValue,
+    ) -> SkyMap {
+        let path: Vec<SkyValue> = path.into_iter().collect();
+        let root = map_base::insert_kv_deep(self.root.clone(), &path, value);
         SkyMap { root }
     }
 
     /// Returns the value stored at `key`, or `None` if absent.
-    pub fn get(&self, key: impl Into<SkyValue>) -> Option<&SkyValue> {
-        let key = HashKey::new(key.into());
+    pub fn get(&self, key: SkyValue) -> Option<&SkyValue> {
+        let key = HashKey::new(key);
         map_base::query_value_ref(&self.root, &key)
     }
 
     /// Returns the value stored at the deep path `path`, or `None` if absent.
-    pub fn get_in<I>(&self, path: I) -> Option<&SkyValue>
-    where
-        I: IntoIterator,
-        I::Item: Into<SkyValue>,
-    {
-        let path: Vec<SkyValue> = path.into_iter().map(Into::into).collect();
+    pub fn get_in(&self, path: impl IntoIterator<Item = SkyValue>) -> Option<&SkyValue> {
+        let path: Vec<SkyValue> = path.into_iter().collect();
         map_base::query_value_deep_ref(&self.root, &path)
     }
 
@@ -72,8 +68,8 @@ impl SkyMap {
 
     /// Removes the value at `key`, returning a new trie and the removed value
     /// (if the key was present). The original is unchanged.
-    pub fn remove(&self, key: impl Into<SkyValue>) -> (SkyMap, Option<SkyValue>) {
-        let (root, removed) = map_base::remove_kv(self.root.clone(), HashKey::new(key.into()));
+    pub fn remove(&self, key: SkyValue) -> (SkyMap, Option<SkyValue>) {
+        let (root, removed) = map_base::remove_kv(self.root.clone(), HashKey::new(key));
         (SkyMap { root }, removed)
     }
 }
@@ -93,9 +89,9 @@ mod tests {
     #[test]
     fn insert_deep_returns_new_trie() {
         let trie = SkyMap::new();
-        let next = trie.insert_deep([1u32, 2, 3], keyno(42));
-        assert_eq!(trie.get_in([1u32, 2, 3]), None);
-        assert_eq!(next.get_in([1u32, 2, 3]), Some(&keyno(42)));
+        let next = trie.insert_deep([1, 2, 3].map(keyno), keyno(42));
+        assert_eq!(trie.get_in([1, 2, 3].map(keyno)), None);
+        assert_eq!(next.get_in([1, 2, 3].map(keyno)), Some(&keyno(42)));
     }
 
     #[test]
@@ -109,12 +105,12 @@ mod tests {
 
     #[test]
     fn query_deep_returns_trie() {
-        let trie = SkyMap::new().insert_deep([1u32, 2, 3], keyno(42));
-        let sub = match trie.get_in([1u32, 2]) {
+        let trie = SkyMap::new().insert_deep([1, 2, 3].map(keyno), keyno(42));
+        let sub = match trie.get_in([1, 2].map(keyno)) {
             Some(SkyValue::Map(t)) => t,
             _ => panic!("expected trie"),
         };
         assert_eq!(sub.get(keyno(3)), Some(&keyno(42)));
-        assert_eq!(trie.get_in([1u32, 9]), None);
+        assert_eq!(trie.get_in([1, 9].map(keyno)), None);
     }
 }

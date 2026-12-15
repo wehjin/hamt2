@@ -1,4 +1,4 @@
-use sky_val::{bytes, nil};
+use sky_val::{bytes, keyno, nil};
 
 #[test]
 fn sequential_lengths() {
@@ -61,12 +61,12 @@ fn assert_byte_tests<const N: usize>(tests: [(u32, &[u8]); N]) {
     let mut trie = nil();
     for i in 0..tests.len() {
         let (id, value) = tests[i];
-        let key = 100 + id;
+        let key = keyno(100 + id);
         trie = trie.insert(key, bytes(value));
     }
     for i in 0..tests.len() {
         let (id, value) = tests[i];
-        let key = 100 + id;
+        let key = keyno(100 + id);
         assert_eq!(trie.query(key), bytes(value))
     }
 }

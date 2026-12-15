@@ -17,11 +17,3 @@ fn as_bool_returns_the_bool() {
         assert_eq!(sample.as_bool().is_some(), matches!(sample, SkyValue::Bool(_)));
     }
 }
-
-#[test]
-fn from_bool_converts() {
-    let value: SkyValue = true.into();
-    assert_eq!(value, bool(true));
-    let value: SkyValue = false.into();
-    assert_eq!(value, bool(false));
-}

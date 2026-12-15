@@ -77,8 +77,8 @@ pub(crate) fn with_update(
     let aid = aid.to_id();
     let (trie, vid) = val_table::insert(trie, val)?;
     let tx = tx_ein.to_id();
-    let eavt_key = [KEY_EAVT, eid, aid, vid.to_id(), tx];
-    let aevt_key = [KEY_AEVT, aid, eid, vid.to_id(), tx];
+    let eavt_key = [KEY_EAVT, eid, aid, vid.to_id(), tx].map(keyno);
+    let aevt_key = [KEY_AEVT, aid, eid, vid.to_id(), tx].map(keyno);
     let dir_val = keyno(dir_to_u32(dir));
     let trie = trie
         .insert_deep(eavt_key, dir_val.clone())
@@ -87,7 +87,7 @@ pub(crate) fn with_update(
 }
 
 pub fn list_entities(trie: &SkyValue) -> Vec<Ein> {
-    trie.query_deep([KEY_EAVT])
+    trie.query_deep([keyno(KEY_EAVT)])
         .query_all()
         .into_iter()
         .map(|(key, _)| Ein::from(key.as_keyno().expect("keyno key")))
@@ -95,7 +95,7 @@ pub fn list_entities(trie: &SkyValue) -> Vec<Ein> {
 }
 
 pub fn list_entity_attributes(trie: &SkyValue, ein: Ein) -> Vec<Ein> {
-    trie.query_deep([KEY_EAVT, ein.to_id()])
+    trie.query_deep([KEY_EAVT, ein.to_id()].map(keyno))
         .query_all()
         .into_iter()
         .map(|(key, _)| Ein::from(key.as_keyno().expect("keyno key")))
@@ -120,10 +120,10 @@ fn collect_entries_eavt(trie: &SkyValue, ein: Ein, attr_ein: Ein) -> Vec<(Vid, E
     let mut entries = Vec::new();
     let ein_id = ein.to_id();
     let attr_id = attr_ein.to_id();
-    let vt = trie.query_deep([KEY_EAVT, ein_id, attr_id]);
+    let vt = trie.query_deep([KEY_EAVT, ein_id, attr_id].map(keyno));
     for (vid, _) in vt.query_all() {
         let vid_id = vid.as_keyno().expect("keyno key");
-        let vt2 = trie.query_deep([KEY_EAVT, ein_id, attr_id, vid_id]);
+        let vt2 = trie.query_deep([KEY_EAVT, ein_id, attr_id, vid_id].map(keyno));
         for (tx_ein, dir_val) in vt2.query_all() {
             if let SkyValue::Keyno(dir) = dir_val {
                 entries.push((
@@ -146,14 +146,14 @@ pub fn ev_iter(
     let aid = schema[a.clone()].ein().to_id();
     let cardinality = schema[a].cardinality();
     let mut result = Vec::new();
-    let evt = trie.query_deep([KEY_AEVT, aid]);
+    let evt = trie.query_deep([KEY_AEVT, aid].map(keyno));
     for (eid, _) in evt.query_all() {
         let eid = eid.as_keyno().expect("keyno key");
         let mut entries = Vec::new();
-        let vt = trie.query_deep([KEY_AEVT, aid, eid]);
+        let vt = trie.query_deep([KEY_AEVT, aid, eid].map(keyno));
         for (vid, _) in vt.query_all() {
             let vid_id = vid.as_keyno().expect("keyno key");
-            let vt2 = trie.query_deep([KEY_AEVT, aid, eid, vid_id]);
+            let vt2 = trie.query_deep([KEY_AEVT, aid, eid, vid_id].map(keyno));
             for (tx_ein, dir_val) in vt2.query_all() {
                 if let SkyValue::Keyno(dir) = dir_val {
                     entries.push((
@@ -185,14 +185,14 @@ pub fn facts_for_attr(
 ) -> Vec<Fact> {
     let mut result = Vec::new();
     let aid_id = aid.to_id();
-    let evt = trie.query_deep([KEY_AEVT, aid_id]);
+    let evt = trie.query_deep([KEY_AEVT, aid_id].map(keyno));
     for (eid, _) in evt.query_all() {
         let eid = eid.as_keyno().expect("keyno key");
         let mut entries = Vec::new();
-        let vt = trie.query_deep([KEY_AEVT, aid_id, eid]);
+        let vt = trie.query_deep([KEY_AEVT, aid_id, eid].map(keyno));
         for (vid, _) in vt.query_all() {
             let vid_id = vid.as_keyno().expect("keyno key");
-            let vt2 = trie.query_deep([KEY_AEVT, aid_id, eid, vid_id]);
+            let vt2 = trie.query_deep([KEY_AEVT, aid_id, eid, vid_id].map(keyno));
             for (tx_ein, dir_val) in vt2.query_all() {
                 if let SkyValue::Keyno(dir) = dir_val {
                     entries.push((
@@ -271,7 +271,7 @@ mod tests {
         let fills = list_entity_fills(&trie, Ein(200), Ein(100), Cardinality::One, &order);
         assert_eq!(fills.len(), 1);
 
-        let vt = trie.query_deep([KEY_EAVT, 200, 100]);
+        let vt = trie.query_deep([KEY_EAVT, 200, 100].map(keyno));
         assert_eq!(vt.query_all().len(), 2);
     }
 }

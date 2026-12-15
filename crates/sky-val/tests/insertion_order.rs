@@ -17,10 +17,10 @@ fn flat_keys_are_insertion_order_independent() {
     let mut forward = SkyMap::new();
     let mut reverse = SkyMap::new();
     for key in 0u32..=200 {
-        forward = forward.insert(key, key);
+        forward = forward.insert(keyno(key), keyno(key));
     }
     for key in (0u32..=200).rev() {
-        reverse = reverse.insert(key, key);
+        reverse = reverse.insert(keyno(key), keyno(key));
     }
 
     assert_eq!(forward, reverse);
@@ -33,10 +33,10 @@ fn deep_paths_are_insertion_order_independent() {
     let mut forward = SkyMap::new();
     let mut reverse = SkyMap::new();
     for key in 0u32..=40 {
-        forward = forward.insert_deep([0, key], key);
+        forward = forward.insert_deep([0, key].map(keyno), keyno(key));
     }
     for key in (0u32..=40).rev() {
-        reverse = reverse.insert_deep([0, key], key);
+        reverse = reverse.insert_deep([0, key].map(keyno), keyno(key));
     }
 
     assert_eq!(forward, reverse);
@@ -50,11 +50,11 @@ fn mixed_key_kinds_are_insertion_order_independent() {
 
     let mut forward = SkyMap::new();
     for (i, key) in samples.iter().enumerate() {
-        forward = forward.insert(key.clone(), i as u32);
+        forward = forward.insert(key.clone(), keyno(i as u32));
     }
     let mut reverse = SkyMap::new();
     for (i, key) in samples.iter().enumerate().rev() {
-        reverse = reverse.insert(key.clone(), i as u32);
+        reverse = reverse.insert(key.clone(), keyno(i as u32));
     }
 
     assert_eq!(forward, reverse);

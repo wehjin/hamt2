@@ -31,11 +31,11 @@ fn multiple_insertions_work() {
 fn snapshot_queries_work() {
     let trie = SkyMap::new()
         .insert(keyno(1), keyno(42))
-        .insert_deep([2u32, 42], keyno(242));
+        .insert_deep([2, 42].map(keyno), keyno(242));
 
     let snap = trie.clone();
     assert_eq!(Some(42), snap.get(keyno(1)).and_then(SkyValue::as_keyno));
-    assert_eq!(Some(&keyno(242)), snap.get_in([2u32, 42]));
+    assert_eq!(Some(&keyno(242)), snap.get_in([2, 42].map(keyno)));
 }
 
 #[test]
@@ -43,31 +43,31 @@ fn multi_depth_saturation_in_multiple_edits_work() {
     // Insert values past root saturation.
     let mut trie = SkyMap::new().insert(keyno(100), keyno(42));
     for a in 0u32..=32 {
-        trie = trie.insert_deep([3u32, a], keyno(a));
+        trie = trie.insert_deep([3, a].map(keyno), keyno(a));
     }
 
     // Check insertions are present.
     assert_eq!(Some(42), trie.get(keyno(100)).and_then(SkyValue::as_keyno));
     for a in 0u32..=32 {
-        assert_eq!(Some(&keyno(a)), trie.get_in([3u32, a]));
+        assert_eq!(Some(&keyno(a)), trie.get_in([3, a].map(keyno)));
     }
 
     // Deep insert values past root-block saturation at multiple sub-trie depths.
     for i in 0u32..35 {
         let e = 5 + i;
-        trie = trie.insert_deep([e, 0], keyno(e));
+        trie = trie.insert_deep([e, 0].map(keyno), keyno(e));
     }
     for i in 0u32..35 {
         let a = 3 + i;
-        trie = trie.insert_deep([4u32, a], keyno(a));
+        trie = trie.insert_deep([4, a].map(keyno), keyno(a));
     }
     for a in 32u32..=64 {
-        trie = trie.insert_deep([3u32, a], keyno(a));
+        trie = trie.insert_deep([3, a].map(keyno), keyno(a));
     }
 
     // Test post-commit insertions.
     for a in 0u32..=64 {
-        assert_eq!(Some(&keyno(a)), trie.get_in([3u32, a]));
+        assert_eq!(Some(&keyno(a)), trie.get_in([3, a].map(keyno)));
     }
 }
 
@@ -95,33 +95,33 @@ fn different_keys_store_different_values() {
 
 #[test]
 fn deep_insertions_work_basic() {
-    let trie = SkyMap::new().insert_deep([2u32, 42], keyno(242));
-    assert_eq!(Some(&keyno(242)), trie.get_in([2u32, 42]));
+    let trie = SkyMap::new().insert_deep([2, 42].map(keyno), keyno(242));
+    assert_eq!(Some(&keyno(242)), trie.get_in([2, 42].map(keyno)));
 }
 
 #[test]
 fn deep_insertions_work_with_saturated_root() {
     let mut trie = SkyMap::new();
     for e in 0u32..=33 {
-        trie = trie.insert_deep([e, e], keyno(e));
+        trie = trie.insert_deep([e, e].map(keyno), keyno(e));
     }
     {
-        let value = trie.get_in([4u32]);
+        let value = trie.get_in([keyno(4)]);
         let Some(SkyValue::Map(sky_trie)) = value else {
             panic!("expected trie");
         };
         assert_eq!(1, sky_trie.root.map.slot_count());
     }
     {
-        let value = trie.get_in([4u32, 4]);
+        let value = trie.get_in([4, 4].map(keyno));
         assert_eq!(Some(&keyno(4)), value);
     }
     {
-        let value = trie.get_in([4u32, 1]);
+        let value = trie.get_in([4, 1].map(keyno));
         assert_eq!(None, value);
     }
     {
-        let value = trie.get_in([5u32, 2]);
+        let value = trie.get_in([5, 2].map(keyno));
         assert_eq!(None, value);
     }
 }

@@ -9,7 +9,7 @@ fn query_value_exists_works() {
 
 #[test]
 fn deep_insert_and_query_works() {
-    let m = SkyMap::new().insert_deep([1u32, 2, 3], keyno(45));
-    let v = m.get_in([1u32, 2, 3]);
+    let m = SkyMap::new().insert_deep([1, 2, 3].map(keyno), keyno(45));
+    let v = m.get_in([1, 2, 3].map(keyno));
     assert_eq!(v, Some(&keyno(45)));
 }

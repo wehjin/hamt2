@@ -70,7 +70,7 @@ impl SkyValue {
 
     /// Returns the value stored at `key`, or `Nil` if absent. Non-`Map`
     /// variants are leaves with nothing below them.
-    pub fn query(&self, key: impl Into<SkyValue>) -> SkyValue {
+    pub fn query(&self, key: SkyValue) -> SkyValue {
         match self {
             SkyValue::Map(trie) => trie.get(key).cloned().unwrap_or(SkyValue::Nil),
             _ => SkyValue::Nil,
@@ -79,11 +79,7 @@ impl SkyValue {
 
     /// Returns the value stored at the deep path `path`, or `Nil` if absent.
     /// Non-`Map` variants are leaves with nothing below them.
-    pub fn query_deep<I>(&self, path: I) -> SkyValue
-    where
-        I: IntoIterator,
-        I::Item: Into<SkyValue>,
-    {
+    pub fn query_deep(&self, path: impl IntoIterator<Item = SkyValue>) -> SkyValue {
         match self {
             SkyValue::Map(trie) => trie.get_in(path).cloned().unwrap_or(SkyValue::Nil),
             _ => SkyValue::Nil,
@@ -102,7 +98,7 @@ impl SkyValue {
 
     /// Returns whether `key` is present. For a `Map`, this is true even when
     /// the stored value is `Nil`; leaves have no keys, so return `false`.
-    pub fn contains(&self, key: impl Into<SkyValue>) -> bool {
+    pub fn contains(&self, key: SkyValue) -> bool {
         match self {
             SkyValue::Map(trie) => trie.get(key).is_some(),
             _ => false,
@@ -111,7 +107,7 @@ impl SkyValue {
 
     /// Inserts `value` at `key` into a new `SkyValue`. `Nil` promotes to a
     /// fresh trie, `Map` passes through, and leaf variants panic.
-    pub fn insert(&self, key: impl Into<SkyValue>, value: impl Into<SkyValue>) -> SkyValue {
+    pub fn insert(&self, key: SkyValue, value: SkyValue) -> SkyValue {
         match self {
             SkyValue::Map(trie) => SkyValue::Map(trie.insert(key, value)),
             SkyValue::Nil => SkyValue::Map(SkyMap::new().insert(key, value)),
@@ -121,33 +117,11 @@ impl SkyValue {
 
     /// Inserts `value` at the deep path `path` into a new `SkyValue`. `Nil`
     /// promotes to a fresh trie, `Map` passes through, and leaf variants panic.
-    pub fn insert_deep<I>(&self, path: I, value: impl Into<SkyValue>) -> SkyValue
-    where
-        I: IntoIterator,
-        I::Item: Into<SkyValue>,
-    {
+    pub fn insert_deep(&self, path: impl IntoIterator<Item = SkyValue>, value: SkyValue) -> SkyValue {
         match self {
             SkyValue::Map(trie) => SkyValue::Map(trie.insert_deep(path, value)),
             SkyValue::Nil => SkyValue::Map(SkyMap::new().insert_deep(path, value)),
             _ => panic!("cannot insert into a leaf value"),
         }
-    }
-}
-
-impl From<u32> for SkyValue {
-    fn from(v: u32) -> Self {
-        Self::Keyno(v)
-    }
-}
-
-impl From<i64> for SkyValue {
-    fn from(v: i64) -> Self {
-        Self::Integer(v)
-    }
-}
-
-impl From<bool> for SkyValue {
-    fn from(v: bool) -> Self {
-        Self::Bool(v)
     }
 }
