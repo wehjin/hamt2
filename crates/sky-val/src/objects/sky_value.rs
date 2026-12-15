@@ -1,11 +1,12 @@
 use crate::{SkyBytes, SkyMap};
 
-/// A trie key or stored value: a keyno, a nested trie, raw bytes, a string, an
-/// i64, a bool, or nil.
+/// A trie key or stored value: a keyno, a nested trie, raw bytes, a string, a
+/// keyword, an i64, a bool, or nil.
 #[derive(Debug, Clone, Eq, PartialEq, Ord, PartialOrd, Hash)]
 pub enum SkyValue {
     Map(SkyMap),
     Bytes(SkyBytes),
+    Keyword(String),
     String(String),
     Keyno(u32),
     Integer(i64),
@@ -50,6 +51,14 @@ impl SkyValue {
     pub fn as_str(&self) -> Option<&str> {
         match self {
             SkyValue::String(s) => Some(s.as_str()),
+            _ => None,
+        }
+    }
+
+    /// The keyword string if this value is `Keyword`, otherwise `None`.
+    pub fn as_keyword(&self) -> Option<&str> {
+        match self {
+            SkyValue::Keyword(k) => Some(k.as_str()),
             _ => None,
         }
     }

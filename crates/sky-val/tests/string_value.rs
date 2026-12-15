@@ -1,4 +1,4 @@
-use sky_val::{SkyValue, bytes, keyno, nil, string};
+use sky_val::{SkyValue, bytes, keyno, keyword, nil, string};
 
 #[test]
 fn string_constructs_the_variant() {
@@ -15,6 +15,7 @@ fn string_constructs_the_variant() {
 fn as_str_returns_the_str() {
     assert_eq!(string("hello").as_str(), Some("hello"));
     assert_eq!(string("").as_str(), Some(""));
+    assert_eq!(keyword("hello").as_str(), None);
     assert_eq!(bytes(b"hello").as_str(), None);
     assert_eq!(keyno(1).as_str(), None);
     assert_eq!(nil().as_str(), None);

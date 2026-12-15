@@ -1,4 +1,4 @@
-use sky_val::{SkyValue, bool, bytes, empty_map, int, keyno, nil, string};
+use sky_val::{SkyValue, bool, bytes, empty_map, int, keyno, keyword, nil, string};
 
 /// Representative distinct values covering every `SkyValue` variant, including
 /// cross-variant "similar payload" cases (`keyno(0)` vs `int(0)` vs `bool(false)`
@@ -12,6 +12,9 @@ pub fn sample_values() -> Vec<SkyValue> {
         keyno(42),
         bytes(b""),
         bytes(b"sample"),
+        keyword(""),
+        keyword("sample"),
+        keyword("person/name"),
         string(""),
         string("sample"),
         string("héllo"),
@@ -42,6 +45,7 @@ pub fn sample_leaf_values() -> Vec<SkyValue> {
             SkyValue::Keyno(_) => true,
             SkyValue::Map(_) => false,
             SkyValue::Bytes(_) => true,
+            SkyValue::Keyword(_) => true,
             SkyValue::String(_) => true,
             SkyValue::Integer(_) => true,
             SkyValue::Bool(_) => true,
@@ -56,6 +60,7 @@ fn assert_all_variants_covered(samples: &[SkyValue]) {
             SkyValue::Keyno(_) => {}
             SkyValue::Map(_) => {}
             SkyValue::Bytes(_) => {}
+            SkyValue::Keyword(_) => {}
             SkyValue::String(_) => {}
             SkyValue::Integer(_) => {}
             SkyValue::Bool(_) => {}

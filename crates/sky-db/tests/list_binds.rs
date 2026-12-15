@@ -20,10 +20,12 @@ async fn list_binds_works() {
         let pod = peer.snapshot().await;
         let attribute = pod.get_attribute("counter/count").unwrap();
         let binds = attribute.list_binds();
-        let vals = binds
+        // Index iteration order follows key hashes, so sort before comparing.
+        let mut vals = binds
             .iter()
             .map(|bind| bind.val().clone())
             .collect::<Vec<_>>();
+        vals.sort();
         assert_eq!(vals, vec![val(33), val(37)]);
     }
 }

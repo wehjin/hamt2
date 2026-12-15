@@ -43,3 +43,8 @@ pub fn int(value: i64) -> SkyValue {
 pub fn string(value: impl Into<String>) -> SkyValue {
     SkyValue::String(value.into())
 }
+
+/// A `Keyword` variant holding `value`.
+pub fn keyword(value: impl Into<String>) -> SkyValue {
+    SkyValue::Keyword(value.into())
+}
