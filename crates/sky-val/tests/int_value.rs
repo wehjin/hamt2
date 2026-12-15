@@ -1,4 +1,4 @@
-use sky_val::{SkyValue, bool, int};
+use sky_val::{SkyValue, bool, int, nil};
 
 #[test]
 fn int_constructs_the_variant() {
@@ -15,5 +15,5 @@ fn as_int_returns_the_i64() {
     assert_eq!(int(-1).as_int(), Some(-1));
     assert_eq!(SkyValue::U32(1).as_int(), None);
     assert_eq!(bool(true).as_int(), None);
-    assert_eq!(SkyValue::Nil.as_int(), None);
+    assert_eq!(nil().as_int(), None);
 }

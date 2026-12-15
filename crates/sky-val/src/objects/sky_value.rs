@@ -54,6 +54,11 @@ impl SkyValue {
         }
     }
 
+    /// Whether this value is `Nil`.
+    pub fn is_nil(&self) -> bool {
+        matches!(self, SkyValue::Nil)
+    }
+
     /// Returns the value stored at `key`, or `Nil` if absent. Non-`Map`
     /// variants are leaves with nothing below them.
     pub fn query(&self, key: impl Into<SkyValue>) -> SkyValue {

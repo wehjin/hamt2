@@ -1,7 +1,7 @@
 mod common;
 
 use common::sample_values;
-use sky_val::{SkyMap, SkyValue};
+use sky_val::{SkyMap, SkyValue, nil};
 use std::cmp::Ordering;
 use std::hash::{DefaultHasher, Hash, Hasher};
 
@@ -40,10 +40,10 @@ fn remove_last_key_empties_trie() {
 
 #[test]
 fn remove_nil_value_still_removes_key() {
-    let trie = SkyMap::new().insert(8, SkyValue::Nil);
-    assert_eq!(trie.get(8), Some(&SkyValue::Nil));
+    let trie = SkyMap::new().insert(8, nil());
+    assert_eq!(trie.get(8), Some(&nil()));
     let (next, removed) = trie.remove(8);
-    assert_eq!(removed, Some(SkyValue::Nil));
+    assert_eq!(removed, Some(nil()));
     assert_eq!(next.get(8), None);
 }
 

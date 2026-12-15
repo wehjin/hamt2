@@ -1,4 +1,4 @@
-use sky_val::{SkyValue, bool};
+use sky_val::{SkyValue, bool, nil};
 
 #[test]
 fn bool_constructs_both_variants() {
@@ -11,7 +11,7 @@ fn as_bool_returns_the_bool() {
     assert_eq!(bool(true).as_bool(), Some(true));
     assert_eq!(bool(false).as_bool(), Some(false));
     assert_eq!(SkyValue::U32(1).as_bool(), None);
-    assert_eq!(SkyValue::Nil.as_bool(), None);
+    assert_eq!(nil().as_bool(), None);
 }
 
 #[test]
