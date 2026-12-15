@@ -158,28 +158,6 @@ impl From<bool> for SkyValue {
     }
 }
 
-impl From<&[u8]> for SkyValue {
-    fn from(value: &[u8]) -> Self {
-        SkyValue::Bytes(value.into())
-    }
-}
-
-impl<const N: usize> From<[u8; N]> for SkyValue {
-    fn from(v: [u8; N]) -> Self {
-        SkyValue::Bytes(v.into())
-    }
-}
-
-impl From<&Vec<u8>> for SkyValue {
-    fn from(value: &Vec<u8>) -> Self {
-        SkyValue::Bytes(value.into())
-    }
-}
-impl From<Vec<u8>> for SkyValue {
-    fn from(value: Vec<u8>) -> Self {
-        SkyValue::Bytes(value.into())
-    }
-}
 impl From<&str> for SkyValue {
     fn from(value: &str) -> Self {
         SkyValue::String(value.into())

@@ -37,6 +37,12 @@ impl<const N: usize> From<[u8; N]> for SkyBytes {
     }
 }
 
+impl<const N: usize> From<&[u8; N]> for SkyBytes {
+    fn from(v: &[u8; N]) -> Self {
+        Self(v.as_slice().into())
+    }
+}
+
 impl From<&Vec<u8>> for SkyBytes {
     fn from(v: &Vec<u8>) -> Self {
         Self(v.as_slice().into())

@@ -115,12 +115,12 @@ fn insert_accepts_into_types() {
     let value = nil()
         .insert(7u32, 42u32)
         .insert(8u32, "hello")
-        .insert(b"raw".as_slice(), true)
+        .insert("flag", true)
         .insert(string("owned"), false)
         .insert(9i64, -5i64);
     assert_eq!(value.query(7u32), keyno(42));
     assert_eq!(value.query(8u32), string("hello"));
-    assert_eq!(value.query(b"raw".as_slice()), bool(true));
+    assert_eq!(value.query("flag"), bool(true));
     assert_eq!(value.query(string("owned")), bool(false));
     assert_eq!(value.query(9i64), int(-5));
 }

@@ -25,8 +25,8 @@ pub fn keyno(value: u32) -> SkyValue {
 }
 
 /// A `Bytes` variant holding `value`'s bytes.
-pub fn bytes(value: impl AsRef<[u8]>) -> SkyValue {
-    SkyValue::Bytes(SkyBytes::from(value.as_ref()))
+pub fn bytes(value: impl Into<SkyBytes>) -> SkyValue {
+    SkyValue::Bytes(value.into())
 }
 
 /// A `Bool` variant holding `value`.
