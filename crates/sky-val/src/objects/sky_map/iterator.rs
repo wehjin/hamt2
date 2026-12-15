@@ -1,40 +1,17 @@
-use crate::{Base, MapBase, SkyMap, Slot, SkyValue};
+use crate::{Base, MapBase, SkyMap, SkyValue, Slot};
 use std::sync::Arc;
+
+impl IntoIterator for SkyMap {
+    type Item = (SkyValue, SkyValue);
+    type IntoIter = SkyMapIterator;
+
+    fn into_iter(self) -> Self::IntoIter {
+        SkyMapIterator::from_trie(self)
+    }
+}
 
 pub struct SkyMapIterator {
     jobs: Vec<Job>,
-}
-
-impl SkyMapIterator {
-    fn from_trie(trie: SkyMap) -> Self {
-        let jobs = Job::start(&trie.root).into_iter().collect();
-        Self { jobs }
-    }
-
-    pub fn keynos(self) -> impl Iterator<Item = (SkyValue, u32)> {
-        self.filter_map(|(k, v)| match v {
-            SkyValue::Keyno(v) => Some((k, v)),
-            SkyValue::Map(_) => None,
-            SkyValue::Bytes(_) => None,
-            SkyValue::Keyword(_) => None,
-            SkyValue::String(_) => None,
-            SkyValue::Integer(_) => None,
-            SkyValue::Bool(_) => None,
-            SkyValue::Nil => None,
-        })
-    }
-    pub fn tries(self) -> impl Iterator<Item = (SkyValue, SkyMap)> {
-        self.filter_map(|(k, v)| match v {
-            SkyValue::Keyno(_) => None,
-            SkyValue::Map(v) => Some((k, v)),
-            SkyValue::Bytes(_) => None,
-            SkyValue::Keyword(_) => None,
-            SkyValue::String(_) => None,
-            SkyValue::Integer(_) => None,
-            SkyValue::Bool(_) => None,
-            SkyValue::Nil => None,
-        })
-    }
 }
 
 impl Iterator for SkyMapIterator {
@@ -66,12 +43,38 @@ impl Iterator for SkyMapIterator {
     }
 }
 
-impl IntoIterator for SkyMap {
-    type Item = (SkyValue, SkyValue);
-    type IntoIter = SkyMapIterator;
+impl SkyMapIterator {
+    fn from_trie(trie: SkyMap) -> Self {
+        let jobs = Job::start(&trie.root).into_iter().collect();
+        Self { jobs }
+    }
+}
 
-    fn into_iter(self) -> Self::IntoIter {
-        SkyMapIterator::from_trie(self)
+#[cfg(test)]
+impl SkyMapIterator {
+    pub fn keynos(self) -> impl Iterator<Item = (SkyValue, u32)> {
+        self.filter_map(|(k, v)| match v {
+            SkyValue::Keyno(v) => Some((k, v)),
+            SkyValue::Map(_) => None,
+            SkyValue::Bytes(_) => None,
+            SkyValue::Keyword(_) => None,
+            SkyValue::String(_) => None,
+            SkyValue::Integer(_) => None,
+            SkyValue::Bool(_) => None,
+            SkyValue::Nil => None,
+        })
+    }
+    pub fn tries(self) -> impl Iterator<Item = (SkyValue, SkyMap)> {
+        self.filter_map(|(k, v)| match v {
+            SkyValue::Keyno(_) => None,
+            SkyValue::Map(v) => Some((k, v)),
+            SkyValue::Bytes(_) => None,
+            SkyValue::Keyword(_) => None,
+            SkyValue::String(_) => None,
+            SkyValue::Integer(_) => None,
+            SkyValue::Bool(_) => None,
+            SkyValue::Nil => None,
+        })
     }
 }
 

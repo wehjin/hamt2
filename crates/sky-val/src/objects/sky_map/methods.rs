@@ -1,24 +1,6 @@
-use crate::{HashKey, MapBase, SkyValue, map_base};
-
-/// An immutable, persistent trie. `Clone` is a cheap snapshot (structural
-/// sharing via `Arc`), and every insert returns a new trie, leaving the
-/// original unchanged.
-#[derive(Debug, Clone, Eq, PartialEq, Ord, PartialOrd, Hash)]
-pub struct SkyMap {
-    pub(crate) root: MapBase,
-}
-
-impl Default for SkyMap {
-    fn default() -> Self {
-        Self::new()
-    }
-}
-
-impl From<()> for SkyMap {
-    fn from(_: ()) -> Self {
-        Self::new()
-    }
-}
+use crate::services::map_base;
+use crate::types::{HashKey, MapBase};
+use crate::{SkyMap, SkyValue};
 
 impl SkyMap {
     pub fn new() -> Self {
